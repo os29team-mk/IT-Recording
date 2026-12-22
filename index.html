@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ชั้นอุปกรณ์ไอที</title>
+<meta name="claude:search" content="Thai-language IT asset register for an office. People add, search and edit equipment with type, model, serial number, asset number, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
+<meta name="theme-color" content="#0b4f8a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Cpath d='M8 9v14M12 9v14M17 9v14M20 9v14M24 9v14' stroke='white' stroke-width='2'/%3E%3Cpath d='M4 16h24' stroke='%23ff4d5a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef2f8);--soft:light-dark(#566072,#a3aec0);--line:light-dark(#dfe4ec,#2a313d);--panel:light-dark(#fff,#171c24);--tint:light-dark(#e9f1f9,#1c2a3a);--blue:light-dark(#0b4f8a,#7fbcf2);--band:light-dark(#0b4f8a,#0a3761);--red:light-dark(#c1121f,#ff7680);--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button,summary{cursor:pointer}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.btn:active{transform:scale(.96)}.btn svg{flex:none}
+.main{background:light-dark(#0b4f8a,#7fbcf2);color:light-dark(#fff,#0b1522);border-color:transparent}
+.danger{color:var(--red)}
+.mono{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-top:18px}
+.bar{display:flex;align-items:center;gap:12px}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;flex:1}
+.top .btn{background:#ffffff1f;border-color:transparent;color:#fff}.top .btn.add{background:#fff;color:#0b4f8a}
+.menu{position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu div{position:absolute;right:0;top:52px;z-index:9;width:270px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 40px #0003}
+.menu div button{display:block;width:100%;text-align:start;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:9px}.menu div button:hover{background:var(--tint)}
+.find{display:flex;gap:8px;margin:16px 0 8px;background:#fff;border-radius:16px;padding:6px;color:#10131a}
+.find input{flex:1;border:0;background:none;padding:0 12px;min-height:44px;outline:0}.find input::placeholder{color:#5d6779}
+.find:focus-within{outline:3px solid #f2a900}
+.find .btn{background:#c1121f;color:#fff}
+.shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.shelf button{border:0;background:none;color:#fff;padding:20px 0 16px;display:flex;flex-direction:column;align-items:center}
+.shelf svg{width:min(88%,124px);display:block;transition:transform .28s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 100%}
+.shelf button:hover svg{transform:translateY(-6px) rotate(-2deg)}
+.shelf i{display:block;width:100%;height:9px;background:#dcebf8;box-shadow:0 6px 0 #073862}
+.shelf .tag{margin-top:6px;background:#fff;color:#10131a;border-radius:4px 4px 12px 12px;padding:5px 8px 6px;font-size:14px;line-height:1.25;width:min(92%,112px);text-align:center;transform-origin:50% -6px;transition:background .15s}
+.shelf b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.shelf button:hover .tag{animation:sway .7s ease}
+.shelf [aria-pressed=true] .tag{background:#ffcf4a}.shelf.on [aria-pressed=false] svg{opacity:.4}
+.drop svg{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}.drop .tag{animation:sway .8s .3s ease}
+@keyframes sway{25%{transform:rotate(7deg)}55%{transform:rotate(-5deg)}80%{transform:rotate(2deg)}}
+@keyframes drop{0%{transform:translateY(-90px) rotate(8deg);opacity:0}60%{transform:none;opacity:1}75%{transform:scale(1.08,.92)}}
+@media(max-width:760px){.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.shelf button{padding:10px 0 8px}.shelf .tag{font-size:13px;padding-inline:3px}.shelf b{font-size:19px}.bar .add{display:none}.shelf svg{width:78%}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="bar"><h1>ชั้นอุปกรณ์ไอที</h1>
+    <button class="btn add" id="addTop">เพิ่มอุปกรณ์</button>
+    <details class="menu" id="menu"><summary class="btn">ข้อมูล</summary><div>
+      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson">สำรองข้อมูลพร้อมรูป</button><button id="imp">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger">ล้างข้อมูลตัวอย่าง</button></div></details>
+  </div>
+  <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
+  <div class="shelf" id="shelf" aria-label="กรองตามประเภท"></div>
+</div></header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:22px 14px}
+.tools h2{font-size:22px;margin:0;flex:1 1 200px;line-height:1.3}
+.tools select,.seg{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px}
+.seg{display:flex;padding:3px;gap:2px}.seg button{border:0;background:none;border-radius:9px;padding:0 12px;min-height:36px}.seg [aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:600}
+.demo{color:var(--soft);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:18px}
+.card{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:0;text-align:start;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0b4f8a26}
+.pic{position:relative;background:var(--tint);height:150px;display:grid;place-items:center;overflow:hidden;flex:none}.pic img{width:100%;height:100%;object-fit:cover}.pic svg{height:112px}
+.card:hover .pic::after{content:"";position:absolute;left:0;right:0;height:2px;background:#ff3b49;box-shadow:0 0 12px 2px #ff3b49;animation:beam 1.1s ease-in-out}
+@keyframes beam{from{top:0}to{top:100%}}
+.st{position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:#fff;color:#10131a}.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:6px;background:var(--c)}
+.body{padding:14px 16px 16px;display:grid;gap:3px;width:100%}.body strong{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.body small{font-size:14px;color:var(--soft)}
+.code{display:grid;grid-template-columns:70px 1fr;font-size:14px}.code span:first-child{color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}td button{border:0;background:none;padding:0;font-weight:600;text-align:start;color:var(--blue)}
+.scroll{overflow-x:auto}
+.empty{text-align:center;padding:40px 0 60px}.empty svg{width:130px}.empty p{margin:8px 0 16px}
+.more{display:block;margin:22px auto}main{padding-bottom:110px}
+.dock{display:none}
+@media(max-width:760px){.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.dock .btn{min-height:50px;padding-inline:8px}.seg{display:none}.tools h2{flex-basis:100%}.tools select{flex:1}
+.grid{gap:12px;grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.pic{width:104px;height:auto;min-height:128px}.pic svg{height:auto;width:84px}.card .st{position:static;justify-self:start;background:var(--tint);color:var(--ink);margin-top:4px}}
+</style>
+<main class="wrap">
+  <div class="tools"><h2 id="count" aria-live="polite"></h2>
+    <select id="fDept" aria-label="แผนก"></select><select id="fStat" aria-label="สถานะ"></select>
+    <div class="seg" id="view"><button data-v="card">การ์ด</button><button data-v="table">ตาราง</button></div></div>
+  <p class="demo" id="demo" hidden>รายการที่เห็นเป็นข้อมูลตัวอย่าง ล้างได้จากเมนู “ข้อมูล”</p>
+  <div id="list"></div>
+</main>
+<nav class="dock"><button class="btn" id="scanDock"></button><button class="btn main" id="addDock">เพิ่มอุปกรณ์</button></nav>
+
+<style>
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:94dvh;border-radius:22px;overflow:auto}
+dialog::backdrop{background:#06121fa8}dialog[open]{animation:up .28s cubic-bezier(.2,1.2,.4,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.head{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--panel);z-index:2;padding:14px 20px;border-bottom:1px solid var(--line)}.head h2{margin:0;font-size:21px;flex:1}
+.form{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.form>*{align-content:start}.wide{grid-column:1/-1}
+.f{display:grid;gap:5px;font-weight:600;font-size:15px}.f input,.f select,.f textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 13px;font-size:16px;font-weight:400}
+.f textarea{min-height:76px}.f .err{color:var(--red);font-size:14px;font-weight:500}.f .err:empty{display:none}.f:has(.err:not(:empty)) input{border-color:var(--red)}
+.with{display:flex;gap:8px}.with .btn{color:var(--red);padding-inline:14px}
+.hit input{animation:hit 1s}@keyframes hit{0%{background:#ffcf4a}}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.types label{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}.types svg{height:52px;padding:5px 8px;border-radius:9px;background:light-dark(#d3e4f3,#2c4a68);display:block;margin:0 auto 5px;max-width:100%}.types input{position:absolute;opacity:0;inset:0}
+.types label:has(:checked){background:var(--tint);border-color:var(--blue);font-weight:600}.types label:has(:checked) svg{animation:sway .5s}.types label:has(:focus-visible){outline:3px solid #f2a900}
+.photo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:14px}.photo img{width:120px;height:96px;object-fit:cover;border-radius:10px}.photo svg{height:80px}.photo div{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 220px}
+.foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}.foot .btn{flex:1 1 auto}
+.hero{height:min(300px,38dvh);background:var(--tint);display:grid;place-items:center;overflow:hidden}.hero img{width:100%;height:100%;object-fit:contain}.hero svg{height:76%}
+dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--soft);font-size:15px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}dl button{border:0;background:none;color:var(--blue);min-height:44px;font-weight:600}
+#cam{background:#0a0d12;color:#fff}#cam .head{background:#0a0d12;border:0}#cam .btn{background:#ffffff1f;color:#fff;border:0}
+.eye{position:relative;height:min(56dvh,430px);background:#000;overflow:hidden;display:grid;place-items:center}.eye video{position:absolute;width:100%;height:100%;object-fit:cover}
+.box{position:relative;width:82%;height:44%;border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 999px #0007;transition:border-color .15s}.box::after{content:"";position:absolute;left:4%;right:4%;height:3px;background:#ff3b49;box-shadow:0 0 16px 3px #ff3b49;animation:beam 1.7s ease-in-out infinite alternate}
+.box.ok{border-color:#ffcf4a}.photoMode .box{display:none}
+.msg{padding:12px 20px 0;margin:0;min-height:48px}
+#toast{position:fixed;inset:auto auto 96px 50%;translate:-50% 0;margin:0;border:0;border-radius:14px;background:#10131a;color:#fff;padding:10px 18px;max-width:calc(100% - 32px);width:max-content}#toast button{border:0;background:none;color:#ffcf4a;font-weight:700;min-height:36px;margin-left:10px}
+@media(max-width:620px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0}.form{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:104px 1fr auto}}
+</style>
+<dialog id="edit" aria-labelledby="eT"><form id="form" novalidate>
+  <div class="head"><h2 id="eT"></h2><button type="button" class="btn" data-close>ปิด</button></div>
+  <div class="form">
+    <fieldset class="wide"><legend>ประเภทอุปกรณ์</legend><div class="types" id="types"></div></fieldset>
+    <label class="f wide" id="newTypeF">ชื่อประเภทใหม่<input id="newType" maxlength="30" placeholder="เช่น Projector, UPS"><span class="err"></span></label>
+    <label class="f wide">รุ่นอุปกรณ์ (Model)<input id="model" list="models" autocomplete="off" maxlength="80"><span class="err"></span></label>
+    <div class="f"><label for="sn">เลขเครื่อง (SN)</label><span class="with"><input id="sn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="sn"></button></span><span class="err"></span></div>
+    <div class="f"><label for="asset">เลขสินทรัพย์</label><span class="with"><input id="asset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="asset"></button></span><span class="err"></span></div>
+    <label class="f">พื้นที่ใช้งาน (Zone)<input id="zone" list="zones" autocomplete="off" maxlength="60"></label>
+    <label class="f">แผนก (Department)<input id="dept" list="depts" autocomplete="off" maxlength="60"></label>
+    <label class="f">ผู้รับผิดชอบดูแล<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
+    <label class="f">สถานะ<select id="status"></select></label>
+    <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">ถ่ายรูป</button><button type="button" class="btn" id="pick">เลือกรูป</button><button type="button" class="btn danger" id="unpic">ลบรูป</button></div></div>
+    <label class="f wide">หมายเหตุ<textarea id="note" maxlength="500"></textarea></label>
+  </div>
+  <div class="foot"><button type="button" class="btn" id="saveNext">บันทึกแล้วเพิ่มต่อ</button><button class="btn main">บันทึก</button></div>
+</form><datalist id="models"></datalist><datalist id="zones"></datalist><datalist id="depts"></datalist><datalist id="owners"></datalist></dialog>
+<dialog id="info" aria-labelledby="iT"></dialog>
+<dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>ไฟฉาย</button><button class="btn" data-close>ปิด</button></div>
+  <div class="eye"><video id="vid" playsinline muted></video><div class="box" id="box"></div></div>
+  <p class="msg" id="camMsg" aria-live="polite"></p><div class="foot" style="background:none;border:0"><button class="btn" id="snap">กดถ่าย</button><button class="btn" id="fromPic">อ่านจากรูปถ่าย</button></div></dialog>
+<input type="file" id="fShoot" accept="image/*" capture="environment" hidden><input type="file" id="fPick" accept="image/*" hidden><input type="file" id="fCode" accept="image/*" hidden><input type="file" id="fImp" accept=".json,.csv" hidden>
+<div id="toast" popover="manual" role="status"></div>
+
+<script>
+{
+/* ---------- ตั้งค่า: แก้ประเภทและสถานะได้ที่นี่ ---------- */
+const TYPES = ['Computer','Notebook','HHT','Tablet','Mobile','Printer','Network','อื่นๆ'];
+const FULL = {HHT:'HHT (Hand-Held Terminal)'};
+const STATUS = {'ใช้งาน':'#1f9d62','สำรอง':'#2f80d0','ส่งซ่อม':'#f2a900','เลิกใช้':'#8a93a3'};
+const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').trim().toLowerCase();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+/* ---------- ภาพวาดอุปกรณ์ ---------- */
+const S = '#16324d', G = '#5fb4f0', W = '#f7fafd', D = '#c3d3e2', R = '#e63946', Y = '#ffcf4a';
+const r = (x,y,w,h,q,f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+const ART = {
+ Computer: r(4,16,76,54,5,W)+r(9,21,66,40,2,S)+`<path d="M9 61V40L42 21h33v3L20 61z" fill="${G}" opacity=".45"/>`+r(35,70,14,20,0,D)+r(22,88,40,6,3,W)+r(88,26,28,68,4,W)+r(108,26,8,68,3,D)+r(93,34,12,4,2,S)+r(93,42,12,4,2,S)+`<circle cx="98" cy="82" r="4" fill="${R}"/>`,
+ Notebook: r(20,28,80,54,5,W)+r(25,33,70,43,2,S)+`<path d="M25 76V60l40-27h30L36 76z" fill="${G}" opacity=".45"/>`+`<path d="M8 82h104l-5 10a4 4 0 0 1-4 2H17a4 4 0 0 1-4-2z" fill="${D}"/>`+r(48,82,24,4,2,'#8ea5ba'),
+ HHT: `<path d="M47 56h28l-4 34a5 5 0 0 1-5 4H54a5 5 0 0 1-5-4z" fill="${S}"/><path d="M73 60h9l-4 13h-6z" fill="${Y}"/>`+r(36,4,50,64,9,W)+r(36,4,50,9,5,Y)+r(42,15,38,28,2,S)+`<path d="M42 43V33l22-18h16z" fill="${G}" opacity=".5"/>`+[0,1,2,3,4,5,6,7].map(i=>r(43+i%4*9.4,48+(i>3)*8,7,5,1.5,i==7?R:'#8ea5ba')).join(''),
+ Tablet: r(28,12,64,82,8,W)+r(34,20,52,64,2,S)+`<path d="M34 84V56l40-36h12v8z" fill="${G}" opacity=".5"/><circle cx="60" cy="89" r="2.4" fill="#8ea5ba"/>`,
+ Mobile: r(40,20,40,74,8,W)+r(44,27,32,58,3,S)+`<path d="M44 85V60l28-33h4v18z" fill="${G}" opacity=".5"/>`+r(54,22.500,12,2.500,1.2,'#8ea5ba')+r(80,40,2.500,14,1,D),
+ Printer: r(32,18,56,30,3,'#fff')+r(38,25,30,3,1,D)+r(38,32,42,3,1,D)+r(12,44,96,42,8,W)+r(12,68,96,18,6,D)+r(26,62,68,8,3,S)+`<path d="M32 68h56l5 26H27z" fill="#fff"/>`+r(38,75,40,3,1,G)+r(37,82,28,3,1,D)+`<circle cx="97" cy="54" r="3.500" fill="${R}"/><circle cx="87" cy="54" r="3.500" fill="${Y}"/>`,
+ Network: `<path d="M26 62L18 22M94 62l8-40M60 60V18" stroke="${W}" stroke-width="6" stroke-linecap="round"/>`+r(8,60,104,28,8,W)+r(8,78,104,10,5,D)+[0,1,2,3].map(i=>r(20+i*13,67,9,8,1.5,S)).join('')+`<circle cx="84" cy="71" r="3" fill="${R}"/><circle cx="94" cy="71" r="3" fill="${Y}"/>`+r(20,88,12,6,1,S)+r(88,88,12,6,1,S),
+ 'อื่นๆ': `<path d="M18 40h84v54H18z" fill="${W}"/><path d="M80 40h22v54H80z" fill="${D}"/><path d="M18 40l10-16h64l10 16z" fill="#a9c1d6"/><path d="M52 24h16l3 16v16H49V40z" fill="${Y}"/>`+r(26,76,22,3,1,S)+r(26,83,15,3,1,S)
+};
+const art = t => `<svg viewBox="0 0 120 94" aria-hidden="true">${ART[t] || ART['อื่นๆ']}</svg>`;
+const SCAN = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M8 8v8M12 8v8M16 8v8"/></svg>`;
+$('scanFind').innerHTML = SCAN + 'สแกน'; $('scanDock').innerHTML = SCAN + 'สแกนค้นหา';
+document.querySelectorAll('[data-scan]').forEach(b => b.innerHTML = SCAN + 'สแกน');
+
+/* ---------- ที่เก็บข้อมูล (IndexedDB ในเครื่อง) ----------
+   ถ้าจะต่อฐานข้อมูลกลางภายหลัง เปลี่ยนเฉพาะ store.all / put / del */
+const store = {
+  db: null,
+  open() { return new Promise(ok => { try { const q = indexedDB.open('it-shelf', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('items', {keyPath:'id'});
+    q.onsuccess = () => { this.db = q.result; ok(true) }; q.onerror = q.onblocked = () => ok(false) } catch { ok(false) } }) },
+  tx(mode, fn) { if (!this.db) return Promise.resolve(); return new Promise((ok, no) => { const t = this.db.transaction('items', mode), q = fn(t.objectStore('items')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error) }) },
+  all() { return this.tx('readonly', s => s.getAll()) },
+  put(list) { return this.tx('readwrite', s => { list.forEach(i => s.put(i)) }) },
+  del(ids) { return this.tx('readwrite', s => { ids.forEach(i => s.delete(i)) }) }
+};
+const pref = { get(k) { try { return localStorage.getItem('it-shelf-' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('it-shelf-' + k, v) } catch {} } };
+
+const SAMPLE = [
+ ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','บัญชี','สุดารัตน์ แสงทอง','ใช้งาน'],
+ ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','คลังสินค้า โซน C','คลังสินค้า','ธนกฤต บุญมา','ใช้งาน'],
+ ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','จุดรับสินค้า','คลังสินค้า','ธนกฤต บุญมา','ส่งซ่อม'],
+ ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','ห้องประชุม 1','ฝ่ายขาย','ปวีณา ศรีสุข','ใช้งาน'],
+ ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','ฝ่ายขาย','ปวีณา ศรีสุข','ใช้งาน'],
+ ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','ชั้น 3 โซน B','ไอที','กิตติพงษ์ วงศ์ดี','สำรอง'],
+ ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','ชั้น 2 โซน B','บุคคล','อรทัย พูนผล','ใช้งาน'],
+ ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','ชั้น 2 โซน A','บัญชี','สุดารัตน์ แสงทอง','ใช้งาน'],
+ ['Network','TP-Link Archer AX55','TPAX55220719','IT-2566-0019','ห้องเซิร์ฟเวอร์','ไอที','กิตติพงษ์ วงศ์ดี','ใช้งาน'],
+ ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','ฝ่ายขาย','ปวีณา ศรีสุข','เลิกใช้']];
+
+let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, photo = '';
+const sorted = () => [...items].sort((a, b) => b.t - a.t);
+const uniq = k => [...new Set(items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+const allTypes = () => [...TYPES.slice(0, -1), ...uniq('type').filter(t => !TYPES.includes(t)), 'อื่นๆ'];
+const pic = i => i.photo ? `<img src="${esc(i.photo)}" alt="">` : art(i.type);
+
+let tm;
+const toast = (text, act, fn) => { const t = $('toast'); t.textContent = text; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { hide(); fn() }; t.append(b) }
+  const hide = () => { try { t.hidePopover() } catch {} }; hide(); try { t.showPopover() } catch {} clearTimeout(tm); tm = setTimeout(hide, act ? 7000 : 3200) };
+const persist = async (fn, ok) => { try { await fn(); if (ok) toast(ok) } catch { toast('บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลก่อนปิดหน้านี้') } };
+
+/* ---------- แสดงผล ---------- */
+const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boolean);
+  return sorted().filter(i => (!fType || i.type === fType) && (!$('fDept').value || i.dept === $('fDept').value) && (!$('fStat').value || i.status === $('fStat').value) &&
+    words.every(w => FIELDS.some(([k]) => norm(i[k]).includes(w)))) };
+const options = (el, first, list) => { const v = el.value; el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); el.value = list.includes(v) ? v : '' };
+function draw(drop) {
+  options($('fDept'), 'ทุกแผนก', uniq('dept')); options($('fStat'), 'ทุกสถานะ', Object.keys(STATUS));
+  if (fType && !allTypes().includes(fType)) fType = '';
+  $('shelf').className = 'shelf' + (fType ? ' on' : '');
+  $('shelf').innerHTML = allTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === fType}" class="${t === drop ? 'drop' : ''}">${art(t)}<i></i><span class="tag"><b>${items.filter(i => i.type === t).length}</b>${esc(t)}</span></button>`).join('');
+  $('demo').hidden = $('clr').hidden = !items.some(i => i.demo);
+  drawList();
+}
+function drawList() {
+  const m = matches(), page = m.slice(0, shown), q = $('q').value.trim();
+  $('count').textContent = m.length === items.length ? `อุปกรณ์ทั้งหมด ${m.length} เครื่อง` : `พบ ${m.length} จาก ${items.length} เครื่อง`;
+  $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  const table = view === 'table' && innerWidth > 760;
+  $('list').innerHTML = !m.length ? `<div class="empty">${art('อื่นๆ')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นยังว่างอยู่ เริ่มเพิ่มเครื่องแรกได้เลย'}</p><button class="btn main" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
+   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button><td>${esc(i.type)}<td class="mono">${esc(i.sn)}<td class="mono">${esc(i.asset || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}</tr>`).join('')}</tbody></table></div>`
+   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span><small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small><span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
+   + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
+}
+$('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
+$('list').onclick = e => { const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]'); if (e.target.id === 'more') { shown += 60; drawList() } else if (n) openEdit(null, {sn: n.dataset.new}); else if (c) openInfo(c.dataset.id) };
+$('view').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; pref.set('view', v); drawList() } };
+$('q').oninput = $('fDept').onchange = $('fStat').onchange = () => { shown = 60; drawList() };
+let wide = innerWidth > 760; addEventListener('resize', () => { if (wide !== innerWidth > 760) { wide = !wide; drawList() } });
+const lookup = code => { const c = norm(code), hit = items.find(i => norm(i.sn) === c || norm(i.asset) === c); if (hit) openInfo(hit.id); return hit };
+$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q && !lookup(q)) { const m = matches(); if (m.length === 1) openInfo(m[0].id) } };
+$('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแกนเพื่อค้นหา', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
+
+/* ---------- รายละเอียด ---------- */
+function openInfo(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (k !== 'note' || i.note)).map(([k, n]) => `<div><dt>${n}</dt><dd class="${k === 'sn' || k === 'asset' ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${(k === 'sn' || k === 'asset') && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
+  $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
+    if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
+    if ('del' in b.dataset) { $('info').close(); items = items.filter(x => x !== i); draw(); await persist(() => store.del([i.id])); toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
+  if (!$('info').open) $('info').showModal();
+  $('info').scrollTop = 0;
+}
+
+/* ---------- ฟอร์ม ---------- */
+const TEXT = ['model','sn','asset','zone','dept','owner','status','note'];
+$('status').innerHTML = Object.keys(STATUS).map(s => `<option>${s}</option>`).join('');
+const formType = () => document.querySelector('[name=type]:checked')?.value || 'Computer';
+const setErr = (id, m) => { $(id).closest('.f').querySelector('.err').textContent = m };
+const syncType = () => { $('newTypeF').hidden = formType() !== 'อื่นๆ'; showPhoto() };
+const showPhoto = () => { $('prev').innerHTML = pic({photo, type: formType()}); $('unpic').hidden = !photo };
+const draft = {
+  save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), photo, newType: $('newType').value})) } catch {} },
+  clear() { try { sessionStorage.removeItem('it-draft') } catch {} },
+  load() { try { return JSON.parse(sessionStorage.getItem('it-draft')) } catch { return null } } };
+const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
+function openEdit(item, pre = {}) {
+  cur = item; const v = {type: fType || 'Computer', status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || '';
+  $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
+  $('types').innerHTML = allTypes().map(t => `<label><input type="radio" name="type" value="${esc(t)}" ${t === v.type ? 'checked' : ''}>${art(t)}${esc(t)}</label>`).join('');
+  TEXT.forEach(k => $(k).value = v[k] || ''); $('newType').value = v.newType || '';
+  for (const [l, k] of [['models','model'],['zones','zone'],['depts','dept'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
+  ['model','sn','asset','newType'].forEach(k => setErr(k, '')); syncType();
+  if (!$('edit').open) $('edit').showModal(); $('edit').scrollTop = 0;
+}
+$('types').onchange = syncType;
+$('form').oninput = e => { if (['model','sn','asset'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
+const dup = k => { const v = norm($(k).value), d = v && items.find(i => i !== cur && norm(i[k]) === v); setErr(k, d ? `เลขนี้มีอยู่แล้ว: ${d.model}` : ''); return !!d };
+$('sn').onchange = () => dup('sn'); $('asset').onchange = () => dup('asset');
+/* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
+$('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const next = {model:'sn', sn:'asset', asset:'zone', zone:'dept', dept:'owner', owner:'status', newType:'model'}[e.target.id]; if (next) $(next).focus() } };
+async function save(again) {
+  const v = read(); if (v.type === 'อื่นๆ' && $('newType').value.trim()) { const n = $('newType').value.trim(); v.type = allTypes().find(t => norm(t) === norm(n)) || n }
+  setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
+  const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset'].filter(Boolean);
+  if (!v.sn) { setErr('sn', 'กรุณาใส่หรือสแกนเลขเครื่อง'); bad.push('sn') }
+  if (bad.length) { $(bad[0]).focus(); return }
+  const it = {id: cur?.id || uid(), ...v, photo, t: Date.now()};
+  items = items.filter(x => x.id !== it.id); items.push(it); draft.clear(); draw(it.type);
+  if (again) { openEdit(null, {...v, sn: '', asset: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
+  await persist(() => store.put([it]), `บันทึก ${it.model} แล้ว`);
+}
+$('form').onsubmit = e => { e.preventDefault(); save(false) };
+$('saveNext').onclick = () => save(true);
+$('addTop').onclick = $('addDock').onclick = () => openEdit(null);
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) { const d = e.target.closest('dialog'); if (d === $('edit')) draft.clear(); d.close() } if (!e.target.closest('#menu')) $('menu').open = false });
+$('edit').addEventListener('cancel', () => draft.clear());
+
+/* ---------- รูปภาพ ---------- */
+const loadImg = src => new Promise((ok, no) => { const m = new Image; m.onload = () => ok(m); m.onerror = no; m.src = src });
+const shrink = (src, w, h, max) => { const s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c };
+const setPhoto = c => { photo = c.toDataURL('image/jpeg', .8); showPhoto(); draft.save() };
+const fileImg = async f => { const u = URL.createObjectURL(f); try { return await loadImg(u) } finally { setTimeout(() => URL.revokeObjectURL(u), 5000) } };
+$('fShoot').onchange = $('fPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const m = await fileImg(f); setPhoto(shrink(m, m.naturalWidth, m.naturalHeight, 1000)) } catch { toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG') } };
+$('pick').onclick = () => $('fPick').click();
+$('unpic').onclick = () => { photo = ''; showPhoto(); draft.save() };
+$('shoot').onclick = () => { draft.save(); matchMedia('(pointer:coarse)').matches ? $('fShoot').click() : openCam('photo', 'ถ่ายรูปอุปกรณ์') };
+
+/* ---------- กล้องและบาร์โค้ด ---------- */
+let stream = null, run = 0, onCode = null, det = null, torchOn = false;
+const loadJs = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no() }; document.head.append(s) });
+async function detector() { /* ใช้ตัวอ่านในเบราว์เซอร์ก่อน ถ้าไม่มี (iPhone, Firefox, Windows) ใช้ ZXing */
+  if (det) return det;
+  const want = ['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix','pdf417'];
+  try { const have = await window.BarcodeDetector?.getSupportedFormats(); if (have?.includes('code_128')) { const b = new BarcodeDetector({formats: want.filter(f => have.includes(f))});
+    return det = async c => { const l = await b.detect(c); const mid = x => Math.hypot(x.boundingBox.x + x.boundingBox.width / 2 - c.width / 2, x.boundingBox.y + x.boundingBox.height / 2 - c.height / 2); return l.sort((x, y) => mid(x) - mid(y))[0]?.rawValue } } } catch {}
+  if (!window.ZXing) await loadJs('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+  const Z = window.ZXing, F = Z.BarcodeFormat, rd = new Z.MultiFormatReader;
+  rd.setHints(new Map([[Z.DecodeHintType.TRY_HARDER, true], [Z.DecodeHintType.POSSIBLE_FORMATS, [F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.EAN_13,F.EAN_8,F.ITF,F.UPC_A,F.UPC_E,F.QR_CODE,F.DATA_MATRIX,F.PDF_417]]]));
+  return det = async c => { try { return rd.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText() } catch { return null } finally { rd.reset() } };
+}
+function beep() { navigator.vibrate?.(80); try { const a = new AudioContext, o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1760; g.gain.value = .08; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .11); o.onended = () => a.close() } catch {} }
+function stopCam() { run++; stream?.getTracks().forEach(t => t.stop()); stream = null; $('vid').srcObject = null }
+$('cam').addEventListener('close', stopCam);
+async function openCam(mode, title, cb) {
+  stopCam(); const my = run; onCode = cb; const say = t => $('camMsg').textContent = t;
+  $('cT').textContent = title; $('cam').className = mode === 'photo' ? 'photoMode' : ''; $('snap').hidden = mode !== 'photo'; $('fromPic').hidden = mode === 'photo'; $('torch').hidden = true; torchOn = false; $('box').className = 'box';
+  say('กำลังเปิดกล้อง'); $('cam').showModal();
+  let s; try { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}}) } catch {
+    if (my === run) { say(mode === 'photo' ? 'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือปิดแล้วใช้ “เลือกรูป”' : 'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือกด “อ่านจากรูปถ่าย”'); $('snap').hidden = true } return }
+  if (my !== run) { s.getTracks().forEach(t => t.stop()); return }
+  stream = s; const v = $('vid'); v.srcObject = s; try { await v.play() } catch {}
+  const tr = s.getVideoTracks()[0]; $('torch').hidden = !tr.getCapabilities?.().torch;
+  if (mode === 'photo') { say('จัดเครื่องให้อยู่กลางภาพ'); return }
+  say('กำลังเตรียมตัวอ่านบาร์โค้ด'); let d; try { d = await detector() } catch { say('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); return }
+  if (my !== run) return;
+  say('วางบาร์โค้ดให้อยู่ในกรอบ ระยะประมาณ 10 ถึง 20 ซม.');
+  const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); let last = '';
+  while (my === run) {
+    if (v.videoWidth) { /* ตัดเฉพาะส่วนที่อยู่ในกรอบบนจอ */
+      const k = Math.max(v.clientWidth / v.videoWidth, v.clientHeight / v.videoHeight), w = v.clientWidth * .86 / k, h = v.clientHeight * .5 / k;
+      c.width = Math.round(w); c.height = Math.round(h); x.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, c.width, c.height);
+      const code = (await d(c).catch(() => null) || '').trim();
+      if (my !== run) return;
+      if (code && code === last) { gotCode(code); return } /* อ่านได้ตรงกันสองครั้งจึงรับ กันอ่านผิด */
+      if (code) last = code;
+    }
+    await new Promise(r => setTimeout(r, 90));
+  }
+}
+function gotCode(code) { run++; const my = run; beep(); $('box').className = 'box ok'; $('camMsg').textContent = 'อ่านได้ ' + code; setTimeout(() => { if (my === run) { const cb = onCode; $('cam').close(); cb?.(code) } }, 550) }
+$('torch').onclick = async () => { torchOn = !torchOn; try { await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch: torchOn}]}) } catch {} };
+$('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; setPhoto(shrink(v, v.videoWidth, v.videoHeight, 1000)); $('cam').close() };
+$('fromPic').onclick = () => $('fCode').click();
+$('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('กำลังอ่านรูป');
+  try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('ไม่พบบาร์โค้ดในรูป ลองถ่ายใกล้ขึ้นให้ภาพคมชัด') } catch { say('อ่านรูปนี้ไม่ได้ ลองใหม่อีกครั้ง') } };
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', k === 'sn' ? 'สแกนเลขเครื่อง SN' : 'สแกนเลขสินทรัพย์', code => { $(k).value = code; dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
+
+/* ---------- นำเข้า / ส่งออก ---------- */
+async function saveFile(name, text, type) {
+  const d = window.claude?.use ? await window.claude.use('downloads') : null;
+  if (d) { try { await d.save({filename: name, data: new Blob([text], {type})}) } catch { toast('ยังไม่ได้บันทึกไฟล์') } return }
+  if (window.claude?.use) return toast('หน้านี้ดาวน์โหลดไฟล์ไม่ได้');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const stamp = () => { const d = new Date, p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` };
+const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"` };
+$('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => cell(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
+$('xJson').onclick = () => { $('menu').open = false; saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify(items), 'application/json') };
+$('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
+const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
+  for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
+  rows.at(-1).push(c.replace(/\r$/, '')); return rows.filter(r => r.some(x => x.trim())) };
+$('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const buf = await f.arrayBuffer(); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(buf) } catch { s = new TextDecoder('windows-874').decode(buf) }
+    s = s.replace(/^\ufeff/, ''); let rows;
+    if (/\.json$/i.test(f.name)) rows = JSON.parse(s); else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? '' : (r[j] || '').replace(/^'(?=[=+\-@])/, '')]))) }
+    let n = 0, skip = 0; const put = [];
+    for (const x of rows) { const v = Object.fromEntries(FIELDS.map(([k]) => [k, String(x?.[k] ?? '').trim().slice(0, 500)])); if (!v.sn || !v.model) { skip++; continue }
+      const old = items.find(i => norm(i.sn) === norm(v.sn)), other = v.asset && items.find(i => i !== old && norm(i.asset) === norm(v.asset)); if (other) { skip++; continue }
+      v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type || 'อื่นๆ'; if (!STATUS[v.status]) v.status = 'ใช้งาน';
+      const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
+      items = items.filter(i => i !== old); items.push(it); put.push(it); n++ }
+    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขสินทรัพย์ซ้ำ` : ''));
+  } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
+$('clr').onclick = async () => { $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
+
+/* ---------- เริ่มทำงาน ---------- */
+const demo = SAMPLE.map((a, n) => ({id: 'demo' + n, type: a[0], model: a[1], sn: a[2], asset: a[3], zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
+items = demo; draw();
+(async () => {
+  const ok = await store.open();
+  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) items = saved; else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
+  else toast('เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล รายการจะหายเมื่อปิดหน้า');
+  const d = draft.load(); if (d) openEdit(items.find(i => i.id === d.id) || null, d);
+})();
+}
+</script>
+</body>
+</html>
