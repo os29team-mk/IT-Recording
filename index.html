@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ชั้นอุปกรณ์ไอที</title>
-<meta name="claude:search" content="Thai-language IT asset register for an office. People add, search and edit equipment with type, model, serial number, asset number, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
+<meta name="claude:search" content="Thai-language IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment with type, model, serial number, asset number, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Cpath d='M8 9v14M12 9v14M17 9v14M20 9v14M24 9v14' stroke='white' stroke-width='2'/%3E%3Cpath d='M4 16h24' stroke='%23ff4d5a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -20,6 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}button,summary{cursor:po
 .btn:active{transform:scale(.96)}.btn svg{flex:none}
 .main{background:light-dark(#0b4f8a,#7fbcf2);color:light-dark(#fff,#0b1522);border-color:transparent}
 .danger{color:var(--red)}
+body:not(.admin) .adm,body.admin .guest{display:none!important}
 .mono{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -54,9 +55,9 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
 </style>
 <header class="top"><div class="wrap">
   <div class="bar"><h1>ชั้นอุปกรณ์ไอที</h1>
-    <button class="btn add" id="addTop">เพิ่มอุปกรณ์</button>
+    <button class="btn add adm" id="addTop">เพิ่มอุปกรณ์</button><button class="btn add guest" data-login>เข้าสู่ระบบแอดมิน</button>
     <details class="menu" id="menu"><summary class="btn">ข้อมูล</summary><div>
-      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson">สำรองข้อมูลพร้อมรูป</button><button id="imp">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger">ล้างข้อมูลตัวอย่าง</button></div></details>
+      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button><button id="out" class="adm">ออกจากระบบแอดมิน</button></div></details>
   </div>
   <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
   <div class="shelf" id="shelf" aria-label="กรองตามประเภท"></div>
@@ -89,10 +90,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;fon
   <div class="tools"><h2 id="count" aria-live="polite"></h2>
     <select id="fDept" aria-label="แผนก"></select><select id="fStat" aria-label="สถานะ"></select>
     <div class="seg" id="view"><button data-v="card">การ์ด</button><button data-v="table">ตาราง</button></div></div>
-  <p class="demo" id="demo" hidden>รายการที่เห็นเป็นข้อมูลตัวอย่าง ล้างได้จากเมนู “ข้อมูล”</p>
+  <p class="demo" id="demo" hidden>รายการที่เห็นเป็นข้อมูลตัวอย่าง<span class="adm"> ล้างได้จากเมนู “ข้อมูล”</span></p>
+  <p class="demo guest">โหมดดูอย่างเดียว ต้องเข้าสู่ระบบแอดมินจึงจะเพิ่ม แก้ไข หรือลบได้</p>
   <div id="list"></div>
 </main>
-<nav class="dock"><button class="btn" id="scanDock"></button><button class="btn main" id="addDock">เพิ่มอุปกรณ์</button></nav>
+<nav class="dock"><button class="btn" id="scanDock"></button><button class="btn main adm" id="addDock">เพิ่มอุปกรณ์</button><button class="btn guest" data-login>แอดมิน</button></nav>
 
 <style>
 dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:94dvh;border-radius:22px;overflow:auto}
@@ -136,6 +138,9 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
   </div>
   <div class="foot"><button type="button" class="btn" id="saveNext">บันทึกแล้วเพิ่มต่อ</button><button class="btn main">บันทึก</button></div>
 </form><datalist id="models"></datalist><datalist id="zones"></datalist><datalist id="depts"></datalist><datalist id="owners"></datalist></dialog>
+<dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">เข้าสู่ระบบแอดมิน</h2><button type="button" class="btn" data-close>ปิด</button></div>
+  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f">ชื่อผู้ใช้<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">รหัสผ่าน<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
+  <div class="foot"><button class="btn main" id="lGo">เข้าสู่ระบบ</button></div></form></dialog>
 <dialog id="info" aria-labelledby="iT"></dialog>
 <dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>ไฟฉาย</button><button class="btn" data-close>ปิด</button></div>
   <div class="eye"><video id="vid" playsinline muted></video><div class="box" id="box"></div></div>
@@ -150,6 +155,10 @@ const TYPES = ['Computer','Notebook','HHT','Tablet','Mobile','Printer','Network'
 const FULL = {HHT:'HHT (Hand-Held Terminal)'};
 const STATUS = {'ใช้งาน':'#1f9d62','สำรอง':'#2f80d0','ส่งซ่อม':'#f2a900','เลิกใช้':'#8a93a3'};
 const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
+
+/* บัญชีแอดมิน: เก็บเฉพาะค่าแฮชของรหัสผ่าน วิธีเปลี่ยนอยู่ใน README
+   เป็นการล็อกระดับหน้าจอ ไม่ใช่ความปลอดภัยฝั่งเซิร์ฟเวอร์ */
+const ADMIN = {user: 'admin', salt: '00899dfc80b452b1e6cc5169cb90d361', hash: '158343e6e3c399fbb62a89b2854176ac64e23702fefead7f61d21bda38ea173d'};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,6 +220,25 @@ const toast = (text, act, fn) => { const t = $('toast'); t.textContent = text; i
   const hide = () => { try { t.hidePopover() } catch {} }; hide(); try { t.showPopover() } catch {} clearTimeout(tm); tm = setTimeout(hide, act ? 7000 : 3200) };
 const persist = async (fn, ok) => { try { await fn(); if (ok) toast(ok) } catch { toast('บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลก่อนปิดหน้านี้') } };
 
+/* ---------- สิทธิ์แอดมิน ---------- */
+let admin = false, fails = 0, until = 0;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const hashPass = async (p, salt) => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: Uint8Array.from(salt.match(/../g), x => parseInt(x, 16))}, k, 256)) };
+window.makeAdminHash = async p => { const salt = hex(crypto.getRandomValues(new Uint8Array(16))); return {salt, hash: await hashPass(p, salt)} };
+const setAdmin = on => { admin = on; document.body.classList.toggle('admin', on); try { on ? sessionStorage.setItem('it-admin', ADMIN.hash) : sessionStorage.removeItem('it-admin') } catch {} };
+const allowed = () => { if (!admin) openLogin(); return admin };
+function openLogin() { $('menu').open = false; $('lForm').reset(); setErr('pass', ''); if (!$('login').open) $('login').showModal(); $('user').focus() }
+document.querySelectorAll('[data-login]').forEach(b => b.onclick = openLogin);
+$('lForm').onsubmit = async e => { e.preventDefault();
+  const wait = Math.ceil((until - Date.now()) / 1000); if (wait > 0) return setErr('pass', `ลองผิดหลายครั้ง รออีก ${wait} วินาที`);
+  $('lGo').disabled = true; $('lGo').textContent = 'กำลังตรวจสอบ';
+  try { const ok = await hashPass($('pass').value, ADMIN.salt) === ADMIN.hash && norm($('user').value) === ADMIN.user;
+    if (ok) { fails = 0; setAdmin(true); $('login').close(); $('lForm').reset(); draw(); toast('เข้าสู่ระบบแอดมินแล้ว') }
+    else { if (++fails >= 5) { fails = 0; until = Date.now() + 30000 } $('pass').value = ''; setErr('pass', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); $('pass').focus() }
+  } catch { setErr('pass', 'ต้องเปิดผ่านลิงก์ https จึงจะเข้าสู่ระบบได้') } finally { $('lGo').disabled = false; $('lGo').textContent = 'เข้าสู่ระบบ' } };
+$('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false); draw(); toast('ออกจากระบบแล้ว') };
+
 /* ---------- แสดงผล ---------- */
 const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boolean);
   return sorted().filter(i => (!fType || i.type === fType) && (!$('fDept').value || i.dept === $('fDept').value) && (!$('fStat').value || i.status === $('fStat').value) &&
@@ -229,7 +257,7 @@ function drawList() {
   $('count').textContent = m.length === items.length ? `อุปกรณ์ทั้งหมด ${m.length} เครื่อง` : `พบ ${m.length} จาก ${items.length} เครื่อง`;
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
-  $('list').innerHTML = !m.length ? `<div class="empty">${art('อื่นๆ')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นยังว่างอยู่ เริ่มเพิ่มเครื่องแรกได้เลย'}</p><button class="btn main" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
+  $('list').innerHTML = !m.length ? `<div class="empty">${art('อื่นๆ')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p><button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
    : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button><td>${esc(i.type)}<td class="mono">${esc(i.sn)}<td class="mono">${esc(i.asset || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}</tr>`).join('')}</tbody></table></div>`
    : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span><small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small><span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
    + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
@@ -246,11 +274,11 @@ $('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแก
 /* ---------- รายละเอียด ---------- */
 function openInfo(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (k !== 'note' || i.note)).map(([k, n]) => `<div><dt>${n}</dt><dd class="${k === 'sn' || k === 'asset' ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${(k === 'sn' || k === 'asset') && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (k !== 'note' || i.note)).map(([k, n]) => `<div><dt>${n}</dt><dd class="${k === 'sn' || k === 'asset' ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${(k === 'sn' || k === 'asset') && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
-    if ('del' in b.dataset) { $('info').close(); items = items.filter(x => x !== i); draw(); await persist(() => store.del([i.id])); toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
+    if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); await persist(() => store.del([i.id])); toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
   if (!$('info').open) $('info').showModal();
   $('info').scrollTop = 0;
 }
@@ -268,6 +296,7 @@ const draft = {
   load() { try { return JSON.parse(sessionStorage.getItem('it-draft')) } catch { return null } } };
 const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
 function openEdit(item, pre = {}) {
+  if (!allowed()) return;
   cur = item; const v = {type: fType || 'Computer', status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || '';
   $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
   $('types').innerHTML = allTypes().map(t => `<label><input type="radio" name="type" value="${esc(t)}" ${t === v.type ? 'checked' : ''}>${art(t)}${esc(t)}</label>`).join('');
@@ -283,6 +312,7 @@ $('sn').onchange = () => dup('sn'); $('asset').onchange = () => dup('asset');
 /* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
 $('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const next = {model:'sn', sn:'asset', asset:'zone', zone:'dept', dept:'owner', owner:'status', newType:'model'}[e.target.id]; if (next) $(next).focus() } };
 async function save(again) {
+  if (!allowed()) return;
   const v = read(); if (v.type === 'อื่นๆ' && $('newType').value.trim()) { const n = $('newType').value.trim(); v.type = allTypes().find(t => norm(t) === norm(n)) || n }
   setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
   const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset'].filter(Boolean);
@@ -374,7 +404,7 @@ $('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
 const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
   for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
   rows.at(-1).push(c.replace(/\r$/, '')); return rows.filter(r => r.some(x => x.trim())) };
-$('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+$('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !allowed()) return;
   try { const buf = await f.arrayBuffer(); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(buf) } catch { s = new TextDecoder('windows-874').decode(buf) }
     s = s.replace(/^\ufeff/, ''); let rows;
     if (/\.json$/i.test(f.name)) rows = JSON.parse(s); else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? '' : (r[j] || '').replace(/^'(?=[=+\-@])/, '')]))) }
@@ -386,16 +416,17 @@ $('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = 
       items = items.filter(i => i !== old); items.push(it); put.push(it); n++ }
     draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขสินทรัพย์ซ้ำ` : ''));
   } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
-$('clr').onclick = async () => { $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
+$('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
 const demo = SAMPLE.map((a, n) => ({id: 'demo' + n, type: a[0], model: a[1], sn: a[2], asset: a[3], zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
+try { if (sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
 items = demo; draw();
 (async () => {
   const ok = await store.open();
   if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) items = saved; else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
   else toast('เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล รายการจะหายเมื่อปิดหน้า');
-  const d = draft.load(); if (d) openEdit(items.find(i => i.id === d.id) || null, d);
+  const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
 })();
 }
 </script>
