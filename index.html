@@ -57,7 +57,7 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
   <div class="bar"><h1>ชั้นอุปกรณ์ไอที</h1>
     <button class="btn add adm" id="addTop">เพิ่มอุปกรณ์</button><button class="btn add guest" data-login>เข้าสู่ระบบแอดมิน</button>
     <details class="menu" id="menu"><summary class="btn">ข้อมูล</summary><div>
-      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button></div></details>
+      <button id="sync" hidden>รีเฟรชข้อมูล</button><button id="up" class="adm" hidden>อัปโหลดข้อมูลจากเครื่องนี้</button><button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button><button id="viewOut" class="guest" hidden>ออกจากโหมดดู</button></div></details>
     <button class="btn adm" id="out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>ออกจากระบบ</button>
   </div>
   <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, IMEI, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
@@ -157,8 +157,8 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 <dialog id="dm" aria-labelledby="dT"></dialog>
 <dialog id="tm" aria-labelledby="tT"></dialog>
 <dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">เข้าสู่ระบบแอดมิน</h2><button type="button" class="btn" data-close>ปิด</button></div>
-  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f">ชื่อผู้ใช้<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">รหัสผ่าน<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
-  <div class="foot"><button class="btn main" id="lGo">เข้าสู่ระบบ</button></div></form></dialog>
+  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f" id="userF">ชื่อผู้ใช้<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">รหัสผ่าน<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
+  <div class="foot"><button type="button" class="btn" id="lSwap" hidden>เข้าสู่ระบบแอดมิน</button><button class="btn main" id="lGo">เข้าสู่ระบบ</button></div></form></dialog>
 <dialog id="info" aria-labelledby="iT"></dialog>
 <dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>ไฟฉาย</button><button class="btn" data-close>ปิด</button></div>
   <div class="eye"><video id="vid" playsinline muted></video><div class="box" id="box"></div></div>
@@ -169,6 +169,10 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 <script>
 {
 /* ---------- ตั้งค่า: แก้ประเภทและสถานะได้ที่นี่ ---------- */
+/* ลิงก์ Web app จาก Google Apps Script (ลงท้ายด้วย /exec) วางระหว่างเครื่องหมาย '' เพื่อให้ทุกเครื่องเห็นข้อมูลเดียวกัน
+   ถ้าเว้นว่าง ข้อมูลจะเก็บเฉพาะในเครื่องที่ใช้ */
+const API = 'https://script.google.com/macros/s/AKfycbwKbnLVroHNU33R40BFeSgbR5HbTOqrb6dfLH1QquxLbfpCQjS9ZCv7tBASd_jx6pSI/exec';
+const cloud = !!API;
 const TYPES = [['Computer','computer'],['Notebook','notebook'],['HHT','hht'],['Tablet','tablet'],['Mobile','mobile'],['Printer','printer']]; /* ค่าเริ่มต้น [ชื่อ, ไอคอน] แก้ในแอพได้ที่ปุ่ม “จัดการประเภท” */
 const DEPTS = ['FV','BU','FS','BK','FZ','SNACK','GROCERY','WINE','CTC','NF','O2O','BSB SALE','SR','CS','CO','GA','GR','OS','HR']; /* ค่าเริ่มต้น เพิ่ม/ลบในแอพได้ที่ปุ่ม “จัดการแผนก” */
 const FULL = {HHT:'HHT (Hand-Held Terminal)'};
@@ -249,17 +253,17 @@ const SAMPLE = [
  ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','BSB SALE','ปวีณา ศรีสุข','เลิกใช้']];
 
 const cleanTypes = l => Array.isArray(l) ? l.map(x => ({name: String(x?.name ?? '').trim().slice(0, 30), icon: Object.hasOwn(ART, x?.icon) ? x.icon : 'box', extra: ['', 'pc', 'tel'].includes(x?.extra) ? x.extra : {computer: 'pc', mobile: 'tel', tablet: 'tel'}[x?.icon] || ''})).filter((x, i, a) => x.name && a.findIndex(y => norm(y.name) === norm(x.name)) === i) : [];
-let types = []; try { types = cleanTypes(JSON.parse(pref.get('types'))) } catch {}
+let types = []; try { if (!cloud) types = cleanTypes(JSON.parse(pref.get('types'))) } catch {}
 if (!types.length) types = cleanTypes(TYPES.map(([name, icon]) => ({name, icon})));
-const saveTypes = () => pref.set('types', JSON.stringify(types));
+const saveTypes = () => cloud ? pushConf() : pref.set('types', JSON.stringify(types));
 /* อุปกรณ์ที่มีประเภทซึ่งยังไม่อยู่ในรายการ (จากไฟล์นำเข้าหรือข้อมูลเดิม) ให้เพิ่มประเภทนั้นไว้ ไม่ให้เครื่องหาย */
 const adoptTypes = () => { let n = 0; for (const i of items) if (!types.some(t => t.name === i.type)) { types.push({name: i.type, icon: i.type === 'Network' ? 'router' : 'box', extra: ''}); n++ } if (n) saveTypes() };
 const cleanDepts = l => Array.isArray(l) ? l.map(x => String(x ?? '').trim().slice(0, 60)).filter((x, i, a) => x && a.findIndex(y => norm(y) === norm(x)) === i) : [];
-let depts = [...DEPTS]; try { const d = JSON.parse(pref.get('depts')); if (Array.isArray(d)) depts = cleanDepts(d) } catch {}
-const saveDepts = () => pref.set('depts', JSON.stringify(depts));
+let depts = [...DEPTS]; try { const d = cloud ? null : JSON.parse(pref.get('depts')); if (Array.isArray(d)) depts = cleanDepts(d) } catch {}
+const saveDepts = () => cloud ? pushConf() : pref.set('depts', JSON.stringify(depts));
 /* แผนกที่อุปกรณ์เดิมหรือไฟล์นำเข้าใช้อยู่ แต่ยังไม่มีในรายการ ให้เพิ่มไว้ ไม่ให้ข้อมูลหาย */
 const adoptDepts = () => { let n = 0; for (const i of items) if (i.dept) { const d = depts.find(x => norm(x) === norm(i.dept)); if (d) i.dept = d; else { depts.push(i.dept); n++ } } if (n) saveDepts() };
-let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, photo = '';
+let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, photo = '', photoRef = '', curRev = 0;
 const sorted = () => [...items].sort((a, b) => b.t - a.t);
 const uniq = k => [...new Set(items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
 const allTypes = () => types.map(t => t.name);
@@ -271,7 +275,61 @@ const homeToast = () => ([...document.querySelectorAll('dialog[open]')].at(-1) |
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { if (d.contains(toastEl)) { homeToast(); if (tm) try { toastEl.showPopover() } catch {} } }));
 const toast = (text, act, fn) => { const t = toastEl; t.textContent = text; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { hide(); fn() }; t.append(b) }
   const hide = () => { clearTimeout(tm); tm = 0; try { t.hidePopover() } catch {} }; hide(); homeToast(); try { t.showPopover() } catch {} clearTimeout(tm); tm = setTimeout(hide, act ? 7000 : 3200) };
-const persist = async (fn, ok) => { try { await fn(); if (ok) toast(ok) } catch { toast('บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลก่อนปิดหน้านี้') } };
+const saveErr = e => cloud ? 'บันทึกไม่สำเร็จ: ' + e.message : 'บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลก่อนปิดหน้านี้';
+const persist = async (fn, ok) => { try { await fn(); if (ok) toast(ok); return true } catch (e) { toast(saveErr(e)); if (cloud) { digest = ''; sync() } return false } };
+
+/* ---------- Google Sheet (ใช้เมื่อใส่ API) ---------- */
+let adminTok = '', viewTok = '', digest = '', syncing = false, pending = 0, wrote = 0, locked = false, loading = cloud, chain = Promise.resolve();
+try { if (cloud) { adminTok = sessionStorage.getItem('it-cloud-admin') || ''; viewTok = localStorage.getItem('it-cloud-view') || '' } } catch {}
+const keepTok = (role, t) => { try { if (role === 'admin') { adminTok = t; t ? sessionStorage.setItem('it-cloud-admin', t) : sessionStorage.removeItem('it-cloud-admin') } else { viewTok = t; t ? localStorage.setItem('it-cloud-view', t) : localStorage.removeItem('it-cloud-view') } } catch {} };
+async function api(action, data = {}) {
+  let r; try { const q = await fetch(API, {method: 'POST', body: JSON.stringify({action, token: adminTok || viewTok, ...data})}); r = await q.json() } catch { throw Object.assign(new Error('เชื่อมต่อ Google Sheet ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'), {code: 'net'}) }
+  if (r.ok) return r;
+  if (r.error === 'auth' && adminTok && action !== 'login') { setAdmin(false); if (action !== 'save') return api(action, data) }
+  throw Object.assign(new Error(r.message), {code: r.error});
+}
+/* เขียนทีละคำสั่งตามลำดับ */
+const queue = f => { pending++; const p = chain.then(f); chain = p.catch(() => {}); return p.finally(() => { pending--; wrote++ }) };
+const cache = { db: null, /* สำเนาในเครื่อง ให้เปิดเร็วและดูได้ตอนเน็ตหลุด */
+  open() { return new Promise(ok => { try { const q = indexedDB.open('it-shelf-cloud', 1); q.onupgradeneeded = () => { q.result.createObjectStore('photos'); q.result.createObjectStore('kv') }; q.onsuccess = () => { this.db = q.result; ok() }; q.onerror = q.onblocked = () => ok() } catch { ok() } }) },
+  run(s, mode, fn) { if (!this.db) return Promise.resolve(); return new Promise(ok => { try { const t = this.db.transaction(s, mode), q = fn(t.objectStore(s)); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => ok() } catch { ok() } }) },
+  get(s, k) { return this.run(s, 'readonly', o => o.get(k)) }, set(s, k, v) { return this.run(s, 'readwrite', o => o.put(v, k)) },
+  async wipe() { await this.run('photos', 'readwrite', o => o.clear()); await this.run('kv', 'readwrite', o => o.clear()) } };
+const pack = i => ({...Object.fromEntries(FIELDS.map(([k]) => [k, i[k] || ''])), id: i.id, rev: i.rev || 0, t: i.t, photoId: i.photoId || '', ...(i.photoId ? {} : {photo: i.photo || ''})});
+if (cloud) {
+  store.put = list => queue(async () => { let part = [], size = 0;
+    const send = async () => { if (!part.length) return; const now = part; part = []; size = 0; const r = await api('save', {items: now.map(pack)});
+      for (const s of r.saved) { const o = now.find(x => x.id === s.id); o.rev = s.rev; if (o.photo && s.photoId) cache.set('photos', s.photoId, o.photo); o.photoId = s.photoId } };
+    for (const i of list) { const z = i.photoId ? 500 : 500 + (i.photo || '').length; if (part.length && (part.length >= 200 || size + z > 3e6)) await send(); part.push(i); size += z }
+    await send() });
+  store.del = ids => queue(() => api('save', {del: ids}));
+}
+const moveAll = (k, from, to, list) => persist(() => cloud ? queue(async () => { const r = await api('save', {move: {k, from, to}}); for (const x of r.saved) { const o = items.find(i => i.id === x.id); if (o) o.rev = x.rev } }) : store.put(list));
+let confWait = 0;
+const pushConf = () => { if (!admin || confWait) return; confWait = 1; persist(() => queue(() => { confWait = 0; return api('save', {types, depts}) })) };
+async function sync(manual) {
+  if (!cloud || syncing || pending || $('tm').open || $('dm').open) return;
+  syncing = true; const w = wrote;
+  try { const r = await api('load', {digest}); loading = locked = false;
+    if (w === wrote && !pending && !$('tm').open && !$('dm').open && !r.same) { apply(r); digest = r.digest; cache.set('kv', 'data', {items: r.items, types: r.types, depts: r.depts}) } else drawList();
+    if (manual) toast('ข้อมูลเป็นล่าสุดแล้ว');
+  } catch (e) { loading = false;
+    if (e.code === 'auth') { keepTok('view', ''); items = []; digest = ''; locked = true; cache.wipe(); draw(); if (!$('login').open) openLogin('view') } else { drawList(); if (manual || !items.length) toast(e.message) }
+  } finally { syncing = false }
+}
+function apply(r) { /* อัปเดตในตัวเดิม เพื่อให้ปุ่มเลิกทำและหน้าต่างที่เปิดอยู่ยังใช้ได้ */
+  const was = new Map(items.map(i => [i.id, i]));
+  items = r.items.map(n => { const o = was.get(n.id) || {}, photo = o.photoId === n.photoId ? o.photo || '' : ''; return Object.assign(o, n, {photo}) });
+  types = cleanTypes(r.types); if (!types.length) types = cleanTypes(TYPES.map(([name, icon]) => ({name, icon}))); depts = r.depts ? cleanDepts(r.depts) : [...DEPTS];
+  confWait = 1; adoptTypes(); adoptDepts(); confWait = 0; draw();
+}
+const tried = new Set(); let photoQ = Promise.resolve();
+const patchPic = i => { document.querySelectorAll('.card').forEach(c => { if (c.dataset.id === i.id) c.querySelector('.pic').innerHTML = pic(i) }); if ($('info').open && $('info').dataset.id === i.id) $('info').querySelector('.hero').innerHTML = pic(i); if ($('edit').open && photoRef && photoRef === i.photoId) { photo = i.photo; showPhoto() } };
+const loadPhotos = list => { if (!cloud) return Promise.resolve(); const want = list.filter(i => i.photoId && !i.photo && !tried.has(i.photoId)); want.forEach(i => tried.add(i.photoId));
+  if (!want.length) return photoQ;
+  return photoQ = photoQ.then(async () => { const need = [];
+    for (const i of want) { const p = await cache.get('photos', i.photoId); if (p) { i.photo = p; patchPic(i) } else need.push(i) }
+    while (need.length) { const part = need.splice(0, 5); try { const r = await api('photos', {ids: part.map(i => i.photoId)}); for (const i of part) { const p = r.photos[i.photoId]; if (/^data:image\/(jpeg|png|webp);base64,/.test(p)) { i.photo = p; cache.set('photos', i.photoId, p); patchPic(i) } } } catch { part.concat(need).forEach(i => tried.delete(i.photoId)); return } } }) };
 
 /* ---------- สิทธิ์แอดมิน ---------- */
 let admin = false, fails = 0, until = 0;
@@ -279,18 +337,25 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')
 const hashPass = async (p, salt) => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: Uint8Array.from(salt.match(/../g), x => parseInt(x, 16))}, k, 256)) };
 window.makeAdminHash = async p => { const salt = hex(crypto.getRandomValues(new Uint8Array(16))); return {salt, hash: await hashPass(p, salt)} };
-const setAdmin = on => { admin = on; document.body.classList.toggle('admin', on); try { on ? sessionStorage.setItem('it-admin', ADMIN.hash) : sessionStorage.removeItem('it-admin') } catch {} };
+const setAdmin = on => { admin = on; document.body.classList.toggle('admin', on); if (cloud) { if (!on) keepTok('admin', ''); return } try { on ? sessionStorage.setItem('it-admin', ADMIN.hash) : sessionStorage.removeItem('it-admin') } catch {} };
 const allowed = () => { if (!admin) openLogin(); return admin };
-function openLogin() { $('menu').open = false; $('lForm').reset(); setErr('pass', ''); if (!$('login').open) $('login').showModal(); $('user').focus() }
-document.querySelectorAll('[data-login]').forEach(b => b.onclick = openLogin);
+let lMode = 'admin';
+function openLogin(mode) { lMode = mode === 'view' ? 'view' : 'admin'; const v = lMode === 'view'; $('userF').hidden = v; $('lSwap').hidden = !v; $('lT').textContent = v ? 'ใส่รหัสเพื่อดูข้อมูล' : 'เข้าสู่ระบบแอดมิน'; $('menu').open = false; $('lForm').reset(); setErr('pass', ''); if (!$('login').open) $('login').showModal(); $(v ? 'pass' : 'user').focus() }
+$('lSwap').onclick = () => openLogin('admin');
+document.querySelectorAll('[data-login]').forEach(b => b.onclick = () => openLogin('admin'));
 $('lForm').onsubmit = async e => { e.preventDefault();
   const wait = Math.ceil((until - Date.now()) / 1000); if (wait > 0) return setErr('pass', `ลองผิดหลายครั้ง รออีก ${wait} วินาที`);
   $('lGo').disabled = true; $('lGo').textContent = 'กำลังตรวจสอบ';
+  if (cloud) { try { const r = await api('login', {mode: lMode, user: $('user').value, pass: $('pass').value}); keepTok(r.role, r.token); if (r.role === 'admin') setAdmin(true); $('login').close(); $('lForm').reset(); locked = false; loading = !items.length; draw(); toast(r.role === 'admin' ? 'เข้าสู่ระบบแอดมินแล้ว' : 'เข้าดูข้อมูลได้แล้ว'); digest = ''; sync(); showUp() }
+    catch (x) { $('pass').value = ''; setErr('pass', x.message); $('pass').focus() } finally { $('lGo').disabled = false; $('lGo').textContent = 'เข้าสู่ระบบ' } return }
   try { const ok = await hashPass($('pass').value, ADMIN.salt) === ADMIN.hash && norm($('user').value) === ADMIN.user;
     if (ok) { fails = 0; setAdmin(true); $('login').close(); $('lForm').reset(); draw(); toast('เข้าสู่ระบบแอดมินแล้ว') }
     else { if (++fails >= 5) { fails = 0; until = Date.now() + 30000 } $('pass').value = ''; setErr('pass', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); $('pass').focus() }
   } catch { setErr('pass', 'ต้องเปิดผ่านลิงก์ https จึงจะเข้าสู่ระบบได้') } finally { $('lGo').disabled = false; $('lGo').textContent = 'เข้าสู่ระบบ' } };
-$('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false); draw(); toast('ออกจากระบบแล้ว') };
+$('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false); draw(); toast('ออกจากระบบแล้ว'); if (cloud) { digest = ''; sync() } };
+$('sync').hidden = !cloud; $('sync').onclick = () => { $('menu').open = false; sync(true) };
+$('menu').addEventListener('toggle', () => { $('viewOut').hidden = !cloud || !viewTok });
+$('viewOut').onclick = () => { $('menu').open = false; keepTok('view', ''); digest = ''; sync() };
 
 /* ---------- แสดงผล ---------- */
 const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boolean);
@@ -307,18 +372,19 @@ function draw(drop) {
   drawList();
 }
 const sub = v => v ? `<div style="color:var(--soft);font-size:14px">จอ: ${esc(v)}</div>` : '';
-function drawList() {
+function drawList() { drawRows(); if (view !== 'table' || innerWidth <= 760) loadPhotos(matches().slice(0, shown)) }
+function drawRows() {
   const m = matches(), page = m.slice(0, shown), q = $('q').value.trim();
   $('count').textContent = m.length === items.length ? `อุปกรณ์ทั้งหมด ${m.length} เครื่อง` : `พบ ${m.length} จาก ${items.length} เครื่อง`;
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
-  $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p><button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
+  $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : locked ? 'ต้องใส่รหัสก่อนดูข้อมูล' : loading ? 'กำลังโหลดข้อมูล' : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p>${locked ? '<button class="btn main" data-gate>ใส่รหัส</button>' : ''}<button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
    : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>IMEI / เบอร์โทร<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ<th>หมายเหตุ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
    : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}${i.tel ? `<span class="code"><span>เบอร์โทร</span><span class="mono">${esc(i.tel)}</span></span>` : ''}${i.monModel || i.monSn ? `<span class="code"><span>หน้าจอ</span><span>${esc(i.monModel)}${i.monSn ? `<span class="mono" style="display:block">${esc(i.monSn)}</span>` : ''}</span></span>` : ''}<small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small>${i.note ? `<small class="rm">หมายเหตุ: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
    + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
 }
 $('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
-$('list').onclick = e => { const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]'); if (e.target.id === 'more') { shown += 60; drawList() } else if (n) openEdit(null, {sn: n.dataset.new}); else if (c) openInfo(c.dataset.id) };
+$('list').onclick = e => { const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]'); if ('gate' in e.target.dataset) openLogin('view'); else if (e.target.id === 'more') { shown += 60; drawList() } else if (n) openEdit(null, {sn: n.dataset.new}); else if (c) openInfo(c.dataset.id) };
 $('view').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; pref.set('view', v); drawList() } };
 $('q').oninput = $('fDept').onchange = $('fStat').onchange = () => { shown = 60; drawList() };
 let wide = innerWidth > 760; addEventListener('resize', () => { if (wide !== innerWidth > 760) { wide = !wide; drawList() } });
@@ -330,7 +396,7 @@ const OPTIONAL = ['monModel','monSn','monAsset','imei','tel','note'];
 const cleanTel = s => String(s ?? '').replace(/[^\d+]/g, '');
 /* เลขที่ห้ามซ้ำกัน: SN และเลขสินทรัพย์ตรวจข้ามทั้งส่วน CPU และหน้าจอ */
 const GROUP = {sn:['sn','monSn'], monSn:['sn','monSn'], asset:['asset','monAsset'], monAsset:['asset','monAsset'], imei:['imei']};
-const clash = (k, v, not) => norm(v) ? items.find(i => i !== not && GROUP[k].some(g => norm(i[g]) === norm(v))) : undefined;
+const clash = (k, v, not) => norm(v) ? items.find(i => i.id !== not?.id && GROUP[k].some(g => norm(i[g]) === norm(v))) : undefined;
 const lookup = code => { const c = norm(code), hit = items.find(i => GROUP.sn.concat(GROUP.asset).some(k => c && norm(i[k]) === c) || (i.imei && i.imei === cleanImei(code))); if (hit) openInfo(hit.id); return hit };
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q && !lookup(q)) { const m = matches(); if (m.length === 1) openInfo(m[0].id) } };
 $('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแกนเพื่อค้นหา', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
@@ -342,8 +408,8 @@ function openInfo(id) {
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
-    if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); await persist(() => store.del([i.id])); toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
-  if (!$('info').open) $('info').showModal();
+    if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); if (await persist(() => store.del([i.id]))) toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
+  $('info').dataset.id = i.id; if (!$('info').open) $('info').showModal(); loadPhotos([i]);
   $('info').scrollTop = 0;
 }
 
@@ -358,9 +424,9 @@ const syncType = () => {
   const x = types.find(t => t.name === formType())?.extra, pc = x === 'pc' || ['monModel','monSn','monAsset'].some(k => $(k).value), tel = x === 'tel' || !!$('tel').value || !!$('imei').value;
   $('cpu').parentElement.classList.toggle('pc', pc); $('mon').hidden = !pc; $('telF').hidden = $('imeiF').hidden = !tel;
   showPhoto() };
-const showPhoto = () => { $('prev').innerHTML = pic({photo, type: formType()}); $('unpic').hidden = !photo };
+const showPhoto = () => { $('prev').innerHTML = pic({photo, type: formType()}); $('unpic').hidden = !photo && !photoRef };
 const draft = {
-  save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), photo})) } catch {} },
+  save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), photo, photoRef})) } catch {} },
   clear() { try { sessionStorage.removeItem('it-draft') } catch {} },
   load() { try { return JSON.parse(sessionStorage.getItem('it-draft')) } catch { return null } } };
 const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
@@ -369,7 +435,7 @@ const drawTypes = sel => { if (!allTypes().includes(sel)) sel = types[0].name;
 const drawDepts = sel => { $('dept').innerHTML = '<option value="">เลือกแผนก</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); $('dept').value = depts.includes(sel) ? sel : '' };
 function openEdit(item, pre = {}) {
   if (!allowed()) return;
-  cur = item; const v = {type: fType || types[0].name, status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || '';
+  cur = item; const v = {type: fType || types[0].name, status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || ''; photoRef = pre.photoRef ?? (item?.photoId || ''); curRev = item?.rev || 0;
   $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
   drawTypes(v.type); drawDepts(v.dept);
   TEXT.forEach(k => $(k).value = v[k] || '');
@@ -388,22 +454,25 @@ $('imei').onchange = badImei;
 /* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
 $('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const order = ['model','sn','asset','monModel','monSn','monAsset','imei','tel','zone','dept','owner','status'].filter(k => $(k).offsetParent), next = order[order.indexOf(e.target.id) + 1]; if (next) $(next).focus() } };
 async function save(again) {
-  if (!allowed()) return;
+  if (!allowed() || $('saveNext').disabled) return;
   const imeiBad = badImei(), telBad = badTel(), v = read();
   setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
   const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', dup('monSn') && 'monSn', dup('monAsset') && 'monAsset', imeiBad && 'imei', telBad && 'tel'].filter(Boolean);
   if (!v.sn) { setErr('sn', 'กรุณาใส่หรือสแกนเลขเครื่อง'); bad.push('sn') }
   if (bad.length) { $(bad[0]).focus(); return }
-  const it = {id: cur?.id || uid(), ...v, photo, t: Date.now()};
+  const it = {id: cur?.id || uid(), ...v, photo, t: Date.now(), ...(cloud ? {photoId: photoRef, rev: curRev} : {})}, btns = $('form').querySelectorAll('.foot .btn, [data-close]');
+  /* บันทึกให้สำเร็จก่อนแล้วจึงปิดฟอร์ม ถ้าพลาด ข้อมูลที่กรอกยังอยู่ */
+  btns.forEach(b => b.disabled = true); const label = again ? $('saveNext') : $('form').querySelector('.foot .main'), old = label.textContent; label.textContent = 'กำลังบันทึก';
+  try { await store.put([it]) } catch (e) { toast(saveErr(e)); if (e.code === 'auth') openLogin('admin'); else if (cloud) { digest = ''; sync() } return } finally { btns.forEach(b => b.disabled = false); label.textContent = old }
   items = items.filter(x => x.id !== it.id); items.push(it); draft.clear(); draw(it.type);
   if (again) { openEdit(null, {...v, sn: '', asset: '', monSn: '', monAsset: '', imei: '', tel: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
-  await persist(() => store.put([it]), `บันทึก ${it.model} แล้ว`);
+  toast(`บันทึก ${it.model} แล้ว`);
 }
 $('form').onsubmit = e => { e.preventDefault(); save(false) };
 $('saveNext').onclick = () => save(true);
 $('addTop').onclick = $('addDock').onclick = () => openEdit(null);
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) { const d = e.target.closest('dialog'); if (d === $('edit')) draft.clear(); d.close() } if (!e.target.closest('#menu')) $('menu').open = false });
-$('edit').addEventListener('cancel', () => draft.clear());
+$('edit').addEventListener('cancel', e => { if ($('saveNext').disabled) return e.preventDefault(); draft.clear() });
 
 /* ---------- จัดการประเภทอุปกรณ์ ---------- */
 let tEdit = null, tDel = null; /* tEdit: null = หน้ารายการ, 'new' หรือ ประเภทที่แก้ */
@@ -416,7 +485,7 @@ function drawTm() {
 }
 /* sel = ประเภทที่ให้เลือกอยู่ในฟอร์มอุปกรณ์ที่เปิดค้างไว้ */
 const typesChanged = (sel, drop) => { saveTypes(); draw(drop); if ($('edit').open) { drawTypes(sel); syncType(); draft.save() } };
-const moveItems = (from, to) => { const l = items.filter(i => i.type === from); l.forEach(i => i.type = to); if (l.length) persist(() => store.put(l)); return l };
+const moveItems = (from, to) => { const l = items.filter(i => i.type === from); l.forEach(i => i.type = to); if (l.length || cloud) moveAll('type', from, to, l); return l };
 function removeType(t, to) {
   const at = types.indexOf(t), sel = formType(), moved = to ? moveItems(t.name, to) : [];
   types = types.filter(x => x !== t); tDel = null; if (fType === t.name) fType = ''; typesChanged(sel === t.name && to ? to : sel); drawTm();
@@ -448,7 +517,7 @@ function drawDm() {
 const deptsChanged = sel => { saveDepts(); draw(); if ($('edit').open) { drawDepts(sel); draft.save() } if ($('dm').open) { const y = $('dm').scrollTop; drawDm(); $('dm').scrollTop = y } };
 function removeDept(d, to = '') {
   const at = depts.indexOf(d), sel = $('dept').value, moved = items.filter(i => i.dept === d);
-  moved.forEach(i => i.dept = to); if (moved.length) persist(() => store.put(moved));
+  moved.forEach(i => i.dept = to); if (moved.length || cloud) moveAll('dept', d, to, moved);
   depts = depts.filter(x => x !== d); dDel = ''; deptsChanged(sel === d ? to : sel);
   toast(`ลบแผนก ${d} แล้ว`, 'เลิกทำ', () => { if (depts.some(x => norm(x) === norm(d))) return toast('มีแผนกชื่อนี้อยู่แล้ว'); depts.splice(at, 0, d); const back = moved.filter(i => items.includes(i) && i.dept === to); back.forEach(i => i.dept = d); if (back.length) persist(() => store.put(back)); deptsChanged(sel === d && $('dept').value === to ? d : $('dept').value) });
 }
@@ -465,11 +534,11 @@ $('dm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) re
 /* ---------- รูปภาพ ---------- */
 const loadImg = src => new Promise((ok, no) => { const m = new Image; m.onload = () => ok(m); m.onerror = no; m.src = src });
 const shrink = (src, w, h, max) => { const s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c };
-const setPhoto = c => { photo = c.toDataURL('image/jpeg', .8); showPhoto(); draft.save() };
+const setPhoto = c => { photoRef = ''; photo = c.toDataURL('image/jpeg', .8); showPhoto(); draft.save() };
 const fileImg = async f => { const u = URL.createObjectURL(f); try { return await loadImg(u) } finally { setTimeout(() => URL.revokeObjectURL(u), 5000) } };
 $('fShoot').onchange = $('fPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const m = await fileImg(f); setPhoto(shrink(m, m.naturalWidth, m.naturalHeight, 1000)) } catch { toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG') } };
 $('pick').onclick = () => $('fPick').click();
-$('unpic').onclick = () => { photo = ''; showPhoto(); draft.save() };
+$('unpic').onclick = () => { photo = photoRef = ''; showPhoto(); draft.save() };
 $('shoot').onclick = () => { draft.save(); matchMedia('(pointer:coarse)').matches ? $('fShoot').click() : openCam('photo', 'ถ่ายรูปอุปกรณ์') };
 
 /* ---------- กล้องและบาร์โค้ด ---------- */
@@ -534,7 +603,7 @@ const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v
 /* เลขล้วนยาวๆ ให้ Excel เก็บเป็นข้อความ ไม่กลายเป็น 3.5E+14 หรือตัดเลข 0 ข้างหน้า */
 const codeCell = v => /^\d+(E\d+)?$/i.test(v) ? `"=""${v}"""` : cell(v);
 $('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => (CODES.includes(k) ? codeCell : cell)(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
-$('xJson').onclick = () => { $('menu').open = false; saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
+$('xJson').onclick = async () => { $('menu').open = false; if (cloud) { toast('กำลังเตรียมรูป'); await loadPhotos(items) } saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
 $('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
 const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
   for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
@@ -542,24 +611,36 @@ const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.
 $('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !allowed()) return;
   try { const buf = await f.arrayBuffer(); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(buf) } catch { s = new TextDecoder('windows-874').decode(buf) }
     s = s.replace(/^\ufeff/, ''); let rows;
-    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes(); if (j.depts) { depts = cleanDepts([...depts, ...cleanDepts(j.depts)]); saveDepts() } } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; mergeConf(j) } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
+    await importRows(rows);
+  } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
+async function importRows(rows) {
     let n = 0, skip = 0, noImei = 0; const put = [];
     for (const x of rows) { const v = Object.fromEntries(FIELDS.map(([k]) => [k, String(x?.[k] ?? '').trim().slice(0, 500)])); if (!v.sn || !v.model) { skip++; continue }
       const old = items.find(i => norm(i.sn) === norm(v.sn)), other = ['sn','asset','monSn','monAsset'].some(k => clash(k, v[k], old)) || (v.monSn && norm(v.monSn) === norm(v.sn)); v.tel = cleanTel(v.tel); if (other) { skip++; continue }
       if (old) for (const [k] of FIELDS) if (x[k] === undefined) v[k] = old[k] || ''; /* ไฟล์ไม่มีคอลัมน์นี้ ให้คงค่าเดิม */
       if (v.imei) { const c = cleanImei(v.imei); if (imeiOk(c) && !items.some(i => i !== old && i.imei === c)) v.imei = c; else { v.imei = old?.imei || ''; noImei++ } }
       v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; if (!STATUS[v.status]) v.status = 'ใช้งาน';
-      const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
+      const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', ...(cloud ? {rev: old?.rev || 0, photoId: x.photo ? '' : old?.photoId || ''} : {}), t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
       items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes(); adoptDepts() }
     draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขซ้ำ` : '') + (noImei ? ` ไม่ได้นำเข้า IMEI ที่ผิดหรือซ้ำ ${noImei} เลข` : ''));
-  } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
+}
+const mergeConf = j => { for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes(); if (j.depts) { depts = cleanDepts([...depts, ...cleanDepts(j.depts)]); saveDepts() } };
+/* ย้ายรายการที่เคยบันทึกไว้ในเบราว์เซอร์นี้ขึ้น Google Sheet ข้ามเครื่องที่มี SN อยู่แล้ว */
+const localRows = async () => (await store.all().catch(() => []) || []).filter(i => !i.demo);
+const showUp = async () => { $('up').hidden = !cloud || !(await localRows()).length };
+$('up').onclick = async () => { $('menu').open = false; if (!allowed()) return; const all = await localRows(), rows = all.filter(x => !clash('sn', x.sn)); if (!rows.length) return toast('ข้อมูลในเครื่องนี้อยู่ใน Google Sheet แล้ว');
+  const get = k => { try { return JSON.parse(pref.get(k)) } catch { return null } }; mergeConf({types: get('types'), depts: get('depts')}); toast(`กำลังอัปโหลด ${rows.length} เครื่อง`); await importRows(rows) };
 $('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
 const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', tel: a[9] || '', monModel: a[10] || '', monSn: a[11] || '', monAsset: a[12] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
-try { if (sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
-items = demo; draw();
+try { if (cloud ? adminTok : sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
+if (!cloud) items = demo; draw();
 (async () => {
+  if (cloud) { await store.open(); await cache.open(); if (adminTok || viewTok) { const c = await cache.get('kv', 'data'); if (c) { loading = false; apply(c) } }
+    await sync(); showUp(); const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
+    setInterval(() => { if (!document.hidden) sync() }, 180000); let seen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 15000) { seen = Date.now(); sync() } }); return }
   const ok = await store.open();
   if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved; const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
       const map = {'บัญชี':'CS','คลังสินค้า':'GR','ฝ่ายขาย':'BSB SALE','ไอที':'OS','บุคคล':'HR'}, fix = items.filter(i => i.demo && Object.hasOwn(map, i.dept)); fix.forEach(i => i.dept = map[i.dept]); if (fix.length) await store.put(fix); /* ข้อมูลตัวอย่างรุ่นเก่า */
