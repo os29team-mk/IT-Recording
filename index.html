@@ -115,6 +115,8 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;margi
 .pen{position:absolute;top:-11px;right:0;min-height:44px;padding:0 4px;border:0;background:none;color:var(--blue);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:5px}.pen:hover{text-decoration:underline}.has{position:relative}
 .tl{list-style:none;margin:0;padding:6px 20px}.tl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.tl li:last-child{border:0}.tl svg{width:76px;height:56px;padding:6px;border-radius:12px;background:light-dark(#d3e4f3,#2c4a68);flex:none}.tl .nm{flex:1 1 90px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}.tl small{display:block;font-weight:400;color:var(--soft);font-size:14px}.tl .btn{padding-inline:14px}
 .mv{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--tint);border-radius:12px;padding:12px}.mv p{margin:0;flex:1 1 100%}.mv select{flex:1 1 130px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px}
+.part{display:contents}.part h3{display:none}.form.pc .part{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr));gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:0 14px 14px;overflow:hidden}
+.form.pc h3{display:flex;align-items:center;gap:10px;grid-column:1/-1;margin:0 -14px;padding:8px 14px;background:var(--tint);font-size:16px}.part h3 svg{height:30px;display:block}
 .photo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:14px}.photo img{width:120px;height:96px;object-fit:cover;border-radius:10px}.photo svg{height:80px}.photo div{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 220px}
 .foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}.foot .btn{flex:1 1 auto}
 .hero{height:min(300px,38dvh);background:var(--tint);display:grid;place-items:center;overflow:hidden}.hero img{width:100%;height:100%;object-fit:contain}.hero svg{height:76%}
@@ -131,10 +133,18 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
   <div class="head"><h2 id="eT"></h2><button type="button" class="btn" data-close>ปิด</button></div>
   <div class="form">
     <div class="f wide has" role="radiogroup" aria-labelledby="tyL"><span id="tyL">ประเภทอุปกรณ์</span><button type="button" class="pen" data-types aria-label="แก้ไขประเภทอุปกรณ์"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><div class="types" id="types"></div></div>
+    <div class="part" id="cpu"><h3><span id="cpuI"></span>ส่วนที่ 1: CPU (ตัวเครื่อง)</h3>
     <label class="f wide">รุ่นอุปกรณ์ (Model)<input id="model" list="models" autocomplete="off" maxlength="80"><span class="err"></span></label>
     <div class="f"><label for="sn">เลขเครื่อง (SN)</label><span class="with"><input id="sn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="sn"></button></span><span class="err"></span></div>
     <div class="f"><label for="asset">เลขสินทรัพย์</label><span class="with"><input id="asset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="asset"></button></span><span class="err"></span></div>
-    <div class="f wide"><label for="imei">เลข IMEI (เฉพาะเครื่องที่ใส่ซิมได้)</label><span class="with"><input id="imei" class="mono" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="ตัวเลข 15 หลัก"><button type="button" class="btn" data-scan="imei"></button></span><span class="err"></span></div>
+    </div>
+    <div class="part" id="mon" hidden><h3><span id="monI"></span>ส่วนที่ 2: หน้าจอ (Monitor)</h3>
+    <label class="f wide">รุ่นหน้าจอ<input id="monModel" list="monModels" autocomplete="off" maxlength="80"></label>
+    <div class="f"><label for="monSn">SN หน้าจอ</label><span class="with"><input id="monSn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monSn"></button></span><span class="err"></span></div>
+    <div class="f"><label for="monAsset">เลขสินทรัพย์หน้าจอ</label><span class="with"><input id="monAsset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monAsset"></button></span><span class="err"></span></div>
+    </div>
+    <div class="f wide" id="imeiF"><label for="imei">เลข IMEI (เฉพาะเครื่องที่ใส่ซิมได้)</label><span class="with"><input id="imei" class="mono" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="ตัวเลข 15 หลัก"><button type="button" class="btn" data-scan="imei"></button></span><span class="err"></span></div>
+    <label class="f" id="telF" hidden>เบอร์โทร<input id="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="เช่น 081-234-5678"><span class="err"></span></label>
     <label class="f">พื้นที่ใช้งาน (Zone)<input id="zone" list="zones" autocomplete="off" maxlength="60"></label>
     <div class="f has"><label for="dept">แผนก (Department)</label><button type="button" class="pen" data-depts aria-label="แก้ไขรายชื่อแผนก"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><select id="dept"></select></div>
     <label class="f">ผู้รับผิดชอบดูแล<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
@@ -143,7 +153,7 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
     <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">ถ่ายรูป</button><button type="button" class="btn" id="pick">เลือกรูป</button><button type="button" class="btn danger" id="unpic">ลบรูป</button></div></div>
   </div>
   <div class="foot"><button type="button" class="btn" id="saveNext">บันทึกแล้วเพิ่มต่อ</button><button class="btn main">บันทึก</button></div>
-</form><datalist id="models"></datalist><datalist id="zones"></datalist><datalist id="owners"></datalist></dialog>
+</form><datalist id="models"></datalist><datalist id="monModels"></datalist><datalist id="zones"></datalist><datalist id="owners"></datalist></dialog>
 <dialog id="dm" aria-labelledby="dT"></dialog>
 <dialog id="tm" aria-labelledby="tT"></dialog>
 <dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">เข้าสู่ระบบแอดมิน</h2><button type="button" class="btn" data-close>ปิด</button></div>
@@ -163,7 +173,7 @@ const TYPES = [['Computer','computer'],['Notebook','notebook'],['HHT','hht'],['T
 const DEPTS = ['FV','BU','FS','BK','FZ','SNACK','GROCERY','WINE','CTC','NF','O2O','BSB SALE','SR','CS','CO','GA','GR','OS','HR']; /* ค่าเริ่มต้น เพิ่ม/ลบในแอพได้ที่ปุ่ม “จัดการแผนก” */
 const FULL = {HHT:'HHT (Hand-Held Terminal)'};
 const STATUS = {'ใช้งาน':'#1f9d62','สำรอง':'#2f80d0','ส่งซ่อม':'#f2a900','เลิกใช้':'#8a93a3'};
-const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['imei','IMEI'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
+const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['monModel','รุ่นหน้าจอ'],['monSn','SN หน้าจอ'],['monAsset','เลขสินทรัพย์หน้าจอ'],['imei','IMEI'],['tel','เบอร์โทร'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
 
 /* บัญชีแอดมิน: เก็บเฉพาะค่าแฮชของรหัสผ่าน วิธีเปลี่ยนอยู่ใน README
    เป็นการล็อกระดับหน้าจอ ไม่ใช่ความปลอดภัยฝั่งเซิร์ฟเวอร์ */
@@ -228,22 +238,22 @@ const store = {
 const pref = { get(k) { try { return localStorage.getItem('it-shelf-' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('it-shelf-' + k, v) } catch {} } };
 
 const SAMPLE = [
- ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน'],
+ ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน','','','Dell P2422H','CNP2422H7K31','IT-2567-0002'],
  ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','คลังสินค้า โซน C','GR','ธนกฤต บุญมา','ใช้งาน'],
  ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','จุดรับสินค้า','GR','ธนกฤต บุญมา','ส่งซ่อม'],
  ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','ห้องประชุม 1','BSB SALE','ปวีณา ศรีสุข','ใช้งาน'],
- ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','BSB SALE','ปวีณา ศรีสุข','ใช้งาน','350000000123451'],
+ ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','BSB SALE','ปวีณา ศรีสุข','ใช้งาน','350000000123451','0815550142'],
  ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','ชั้น 3 โซน B','OS','กิตติพงษ์ วงศ์ดี','สำรอง'],
  ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','ชั้น 2 โซน B','HR','อรทัย พูนผล','ใช้งาน'],
  ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน'],
  ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','BSB SALE','ปวีณา ศรีสุข','เลิกใช้']];
 
-const cleanTypes = l => Array.isArray(l) ? l.map(x => ({name: String(x?.name ?? '').trim().slice(0, 30), icon: Object.hasOwn(ART, x?.icon) ? x.icon : 'box'})).filter((x, i, a) => x.name && a.findIndex(y => norm(y.name) === norm(x.name)) === i) : [];
+const cleanTypes = l => Array.isArray(l) ? l.map(x => ({name: String(x?.name ?? '').trim().slice(0, 30), icon: Object.hasOwn(ART, x?.icon) ? x.icon : 'box', extra: ['', 'pc', 'tel'].includes(x?.extra) ? x.extra : {computer: 'pc', mobile: 'tel', tablet: 'tel'}[x?.icon] || ''})).filter((x, i, a) => x.name && a.findIndex(y => norm(y.name) === norm(x.name)) === i) : [];
 let types = []; try { types = cleanTypes(JSON.parse(pref.get('types'))) } catch {}
-if (!types.length) types = TYPES.map(([name, icon]) => ({name, icon}));
+if (!types.length) types = cleanTypes(TYPES.map(([name, icon]) => ({name, icon})));
 const saveTypes = () => pref.set('types', JSON.stringify(types));
 /* อุปกรณ์ที่มีประเภทซึ่งยังไม่อยู่ในรายการ (จากไฟล์นำเข้าหรือข้อมูลเดิม) ให้เพิ่มประเภทนั้นไว้ ไม่ให้เครื่องหาย */
-const adoptTypes = () => { let n = 0; for (const i of items) if (!types.some(t => t.name === i.type)) { types.push({name: i.type, icon: i.type === 'Network' ? 'router' : 'box'}); n++ } if (n) saveTypes() };
+const adoptTypes = () => { let n = 0; for (const i of items) if (!types.some(t => t.name === i.type)) { types.push({name: i.type, icon: i.type === 'Network' ? 'router' : 'box', extra: ''}); n++ } if (n) saveTypes() };
 const cleanDepts = l => Array.isArray(l) ? l.map(x => String(x ?? '').trim().slice(0, 60)).filter((x, i, a) => x && a.findIndex(y => norm(y) === norm(x)) === i) : [];
 let depts = [...DEPTS]; try { const d = JSON.parse(pref.get('depts')); if (Array.isArray(d)) depts = cleanDepts(d) } catch {}
 const saveDepts = () => pref.set('depts', JSON.stringify(depts));
@@ -285,7 +295,7 @@ $('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false
 /* ---------- แสดงผล ---------- */
 const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boolean);
   return sorted().filter(i => (!fType || i.type === fType) && (!$('fDept').value || i.dept === $('fDept').value) && (!$('fStat').value || i.status === $('fStat').value) &&
-    words.every(w => FIELDS.some(([k]) => norm(i[k]).includes(w)))) };
+    words.every(w => (FIELDS.some(([k]) => norm(i[k]).includes(w)) || (/^\d[\d-]+$/.test(w) && norm(i.tel).includes(w.replace(/-/g, '')))))) };
 const options = (el, first, list) => { const v = el.value; el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); el.value = list.includes(v) ? v : '' };
 function draw(drop) {
   options($('fDept'), 'ทุกแผนก', depts.filter(d => items.some(i => i.dept === d))); options($('fStat'), 'ทุกสถานะ', Object.keys(STATUS));
@@ -296,14 +306,15 @@ function draw(drop) {
   $('demo').hidden = $('clr').hidden = !items.some(i => i.demo);
   drawList();
 }
+const sub = v => v ? `<div style="color:var(--soft);font-size:14px">จอ: ${esc(v)}</div>` : '';
 function drawList() {
   const m = matches(), page = m.slice(0, shown), q = $('q').value.trim();
   $('count').textContent = m.length === items.length ? `อุปกรณ์ทั้งหมด ${m.length} เครื่อง` : `พบ ${m.length} จาก ${items.length} เครื่อง`;
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
   $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p><button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
-   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>IMEI<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ<th>หมายเหตุ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button><td>${esc(i.type)}<td class="mono">${esc(i.sn)}<td class="mono">${esc(i.asset || '-')}<td class="mono">${esc(i.imei || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
-   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}<small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small>${i.note ? `<small class="rm">หมายเหตุ: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
+   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>IMEI / เบอร์โทร<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ<th>หมายเหตุ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
+   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}${i.tel ? `<span class="code"><span>เบอร์โทร</span><span class="mono">${esc(i.tel)}</span></span>` : ''}${i.monModel || i.monSn ? `<span class="code"><span>หน้าจอ</span><span>${esc(i.monModel)}${i.monSn ? `<span class="mono" style="display:block">${esc(i.monSn)}</span>` : ''}</span></span>` : ''}<small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small>${i.note ? `<small class="rm">หมายเหตุ: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
    + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
 }
 $('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
@@ -314,15 +325,20 @@ let wide = innerWidth > 760; addEventListener('resize', () => { if (wide !== inn
 const cleanImei = s => { s = String(s ?? ''); return s.match(/(?:^|\D)(\d{15})(?!\d)/)?.[1] || s.replace(/\D/g, '') };
 /* หลักสุดท้ายของ IMEI เป็นเลขตรวจสอบ (Luhn) ใช้จับการพิมพ์หรือสแกนผิด */
 const imeiOk = s => /^\d{15}$/.test(s) && [...s].reduce((t, c, i) => { const d = c * (i % 2 ? 2 : 1); return t + (d / 10 | 0) + d % 10 }, 0) % 10 === 0;
-const CODES = ['sn','asset','imei'];
-const lookup = code => { const c = norm(code), hit = items.find(i => norm(i.sn) === c || norm(i.asset) === c || (i.imei && i.imei === cleanImei(code))); if (hit) openInfo(hit.id); return hit };
+const CODES = ['sn','asset','monSn','monAsset','imei','tel'];
+const OPTIONAL = ['monModel','monSn','monAsset','imei','tel','note'];
+const cleanTel = s => String(s ?? '').replace(/[^\d+]/g, '');
+/* เลขที่ห้ามซ้ำกัน: SN และเลขสินทรัพย์ตรวจข้ามทั้งส่วน CPU และหน้าจอ */
+const GROUP = {sn:['sn','monSn'], monSn:['sn','monSn'], asset:['asset','monAsset'], monAsset:['asset','monAsset'], imei:['imei']};
+const clash = (k, v, not) => norm(v) ? items.find(i => i !== not && GROUP[k].some(g => norm(i[g]) === norm(v))) : undefined;
+const lookup = code => { const c = norm(code), hit = items.find(i => GROUP.sn.concat(GROUP.asset).some(k => c && norm(i[k]) === c) || (i.imei && i.imei === cleanImei(code))); if (hit) openInfo(hit.id); return hit };
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q && !lookup(q)) { const m = matches(); if (m.length === 1) openInfo(m[0].id) } };
 $('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแกนเพื่อค้นหา', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
 
 /* ---------- รายละเอียด ---------- */
 function openInfo(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && ((k !== 'note' && k !== 'imei') || i[k])).map(([k, n]) => `<div><dt>${n}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (!OPTIONAL.includes(k) || i[k])).map(([k, n]) => `<div><dt>${n}${(k === 'sn' || k === 'asset') && (i.monSn || i.monAsset || i.monModel) ? ' (CPU)' : ''}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
@@ -332,11 +348,16 @@ function openInfo(id) {
 }
 
 /* ---------- ฟอร์ม ---------- */
-const TEXT = ['model','sn','asset','imei','zone','dept','owner','status','note'];
+const TEXT = ['model','sn','asset','monModel','monSn','monAsset','imei','tel','zone','dept','owner','status','note'];
+$('cpuI').innerHTML = icon('computer').replace('0 0 120 94', '80 22 44 74'); /* เฉพาะตัวเครื่อง */ $('monI').innerHTML = icon('monitor');
 $('status').innerHTML = Object.keys(STATUS).map(s => `<option>${s}</option>`).join('');
 const formType = () => document.querySelector('[name=type]:checked')?.value || types[0].name;
 const setErr = (id, m) => { $(id).closest('.f').querySelector('.err').textContent = m };
-const syncType = () => { showPhoto() };
+const syncType = () => {
+  /* ช่องที่มีข้อมูลอยู่แล้วแสดงไว้เสมอ แม้เปลี่ยนประเภท เพื่อไม่ให้ข้อมูลค้างโดยมองไม่เห็น */
+  const x = types.find(t => t.name === formType())?.extra, pc = x === 'pc' || ['monModel','monSn','monAsset'].some(k => $(k).value), tel = x === 'tel' || !!$('tel').value;
+  $('cpu').parentElement.classList.toggle('pc', pc); $('mon').hidden = !pc; $('telF').hidden = !tel; $('imeiF').classList.toggle('wide', !tel);
+  showPhoto() };
 const showPhoto = () => { $('prev').innerHTML = pic({photo, type: formType()}); $('unpic').hidden = !photo };
 const draft = {
   save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), photo})) } catch {} },
@@ -352,28 +373,30 @@ function openEdit(item, pre = {}) {
   $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
   drawTypes(v.type); drawDepts(v.dept);
   TEXT.forEach(k => $(k).value = v[k] || '');
-  for (const [l, k] of [['models','model'],['zones','zone'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
-  ['model','sn','asset','imei'].forEach(k => setErr(k, '')); syncType();
+  for (const [l, k] of [['models','model'],['monModels','monModel'],['zones','zone'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
+  ['model','sn','asset','monSn','monAsset','imei','tel'].forEach(k => setErr(k, '')); syncType();
   if (!$('edit').open) $('edit').showModal(); $('edit').scrollTop = 0;
 }
 $('types').onchange = syncType;
-$('form').oninput = e => { if (['model','sn','asset','imei'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
-const dup = k => { const v = norm($(k).value), d = v && items.find(i => i !== cur && norm(i[k]) === v); setErr(k, d ? `เลขนี้มีอยู่แล้ว: ${d.model}` : ''); return !!d };
+$('form').oninput = e => { if (['model','sn','asset','monSn','monAsset','imei','tel'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
+const dup = k => { const v = $(k).value, d = clash(k, v, cur), same = k === 'monSn' && norm(v) && norm(v) === norm($('sn').value); setErr(k, d ? `เลขนี้มีอยู่แล้ว: ${d.model}` : same ? 'ซ้ำกับ SN ของ CPU' : ''); return !!d || same };
+const badTel = () => { const v = $('tel').value = cleanTel($('tel').value), bad = v && !/^\+?\d{9,15}$/.test(v); setErr('tel', bad ? 'เบอร์โทรไม่ถูกต้อง ตรวจจำนวนตัวเลขอีกครั้ง' : ''); return bad };
+$('tel').onchange = badTel; $('monSn').onchange = () => dup('monSn'); $('monAsset').onchange = () => dup('monAsset');
 $('sn').onchange = () => dup('sn'); $('asset').onchange = () => dup('asset');
 const badImei = () => { const v = $('imei').value = cleanImei($('imei').value); if (v && !imeiOk(v)) { setErr('imei', v.length === 15 ? 'เลข IMEI ไม่ถูกต้อง ตรวจตัวเลขอีกครั้ง' : `IMEI ต้องมี 15 หลัก ตอนนี้มี ${v.length} หลัก`); return true } return dup('imei') };
 $('imei').onchange = badImei;
 /* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
-$('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const next = {model:'sn', sn:'asset', asset:'imei', imei:'zone', zone:'dept', dept:'owner', owner:'status'}[e.target.id]; if (next) $(next).focus() } };
+$('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const order = ['model','sn','asset','monModel','monSn','monAsset','imei','tel','zone','dept','owner','status'].filter(k => $(k).offsetParent), next = order[order.indexOf(e.target.id) + 1]; if (next) $(next).focus() } };
 async function save(again) {
   if (!allowed()) return;
-  const imeiBad = badImei(), v = read();
+  const imeiBad = badImei(), telBad = badTel(), v = read();
   setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
-  const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', imeiBad && 'imei'].filter(Boolean);
+  const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', dup('monSn') && 'monSn', dup('monAsset') && 'monAsset', imeiBad && 'imei', telBad && 'tel'].filter(Boolean);
   if (!v.sn) { setErr('sn', 'กรุณาใส่หรือสแกนเลขเครื่อง'); bad.push('sn') }
   if (bad.length) { $(bad[0]).focus(); return }
   const it = {id: cur?.id || uid(), ...v, photo, t: Date.now()};
   items = items.filter(x => x.id !== it.id); items.push(it); draft.clear(); draw(it.type);
-  if (again) { openEdit(null, {...v, sn: '', asset: '', imei: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
+  if (again) { openEdit(null, {...v, sn: '', asset: '', monSn: '', monAsset: '', imei: '', tel: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
   await persist(() => store.put([it]), `บันทึก ${it.model} แล้ว`);
 }
 $('form').onsubmit = e => { e.preventDefault(); save(false) };
@@ -387,8 +410,8 @@ let tEdit = null, tDel = null; /* tEdit: null = หน้ารายการ, 
 const countOf = n => items.filter(i => i.type === n).length;
 const tHead = t => `<div class="head"><h2 id="tT">${t}</h2><button type="button" class="btn" data-close>ปิด</button></div>`;
 function drawTm() {
-  if (tEdit) { const v = tEdit === 'new' ? {name: '', icon: 'box'} : tEdit;
-    $('tm').innerHTML = `<form id="tForm" novalidate>${tHead(tEdit === 'new' ? 'เพิ่มประเภทอุปกรณ์' : 'แก้ไขประเภทอุปกรณ์')}<div class="form"><label class="f wide">ชื่อประเภท<input id="tName" maxlength="30" autocomplete="off" placeholder="เช่น Monitor, Server, UPS" value="${esc(v.name)}"><span class="err" role="alert"></span></label><fieldset class="wide"><legend>เลือกไอคอน</legend><div class="types">${Object.entries(ICONS).map(([k, n]) => `<label><input type="radio" name="ico" value="${k}" ${k === v.icon ? 'checked' : ''}>${icon(k)}${n}</label>`).join('')}</div></fieldset></div><div class="foot"><button type="button" class="btn" data-a="back">ย้อนกลับ</button><button class="btn main">บันทึกประเภท</button></div></form>`;
+  if (tEdit) { const v = tEdit === 'new' ? {name: '', icon: 'box', extra: ''} : tEdit;
+    $('tm').innerHTML = `<form id="tForm" novalidate>${tHead(tEdit === 'new' ? 'เพิ่มประเภทอุปกรณ์' : 'แก้ไขประเภทอุปกรณ์')}<div class="form"><label class="f wide">ชื่อประเภท<input id="tName" maxlength="30" autocomplete="off" placeholder="เช่น Monitor, Server, UPS" value="${esc(v.name)}"><span class="err" role="alert"></span></label><label class="f wide">ช่องข้อมูลเพิ่มเติม<select id="tExtra">${[['', 'ไม่มี'], ['pc', 'แยกส่วน CPU และหน้าจอ'], ['tel', 'เบอร์โทร']].map(([k, n]) => `<option value="${k}" ${k === v.extra ? 'selected' : ''}>${n}</option>`).join('')}</select></label><fieldset class="wide"><legend>เลือกไอคอน</legend><div class="types">${Object.entries(ICONS).map(([k, n]) => `<label><input type="radio" name="ico" value="${k}" ${k === v.icon ? 'checked' : ''}>${icon(k)}${n}</label>`).join('')}</div></fieldset></div><div class="foot"><button type="button" class="btn" data-a="back">ย้อนกลับ</button><button class="btn main">บันทึกประเภท</button></div></form>`;
   } else $('tm').innerHTML = `${tHead('ประเภทอุปกรณ์')}<ul class="tl">${types.map((t, i) => { const c = countOf(t.name); return `<li>${icon(t.icon)}<span class="nm">${esc(t.name)}<small>${c} เครื่อง</small></span><button class="btn" data-a="edit" data-i="${i}" aria-label="แก้ไข ${esc(t.name)}">แก้ไข</button><button class="btn danger" data-a="del" data-i="${i}" aria-label="ลบ ${esc(t.name)}" ${types.length < 2 ? 'disabled' : ''}>ลบ</button>${tDel === t ? `<div class="mv"><p>มีอุปกรณ์ ${c} เครื่องในประเภทนี้ ย้ายไปที่ประเภทใด</p><select id="tMove" aria-label="ย้ายไปประเภท">${types.filter(x => x !== t).map(x => `<option>${esc(x.name)}</option>`).join('')}</select><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn danger" data-a="move" data-i="${i}">ย้ายแล้วลบ</button></div>` : ''}</li>` }).join('')}</ul><div class="foot"><button class="btn main" data-a="new">เพิ่มประเภท</button></div>`;
 }
 /* sel = ประเภทที่ให้เลือกอยู่ในฟอร์มอุปกรณ์ที่เปิดค้างไว้ */
@@ -407,11 +430,11 @@ $('tm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allo
   if (a === 'del') $('tMove').focus(); else $('tm').scrollTop = 0; if (a === 'new') $('tName').focus() };
 $('tm').addEventListener('input', e => { if (e.target.id === 'tName') setErr('tName', '') });
 $('tm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) return;
-  const name = $('tName').value.trim(), ic = document.querySelector('[name=ico]:checked').value, isNew = tEdit === 'new';
+  const name = $('tName').value.trim(), ic = document.querySelector('[name=ico]:checked').value, isNew = tEdit === 'new', extra = $('tExtra').value;
   const err = !name ? 'กรุณาใส่ชื่อประเภท' : types.some(x => x !== tEdit && norm(x.name) === norm(name)) ? 'มีประเภทชื่อนี้อยู่แล้ว' : '';
   if (err) { setErr('tName', err); $('tName').focus(); return }
   let sel = formType();
-  if (isNew) { types.push({name, icon: ic}); sel = name } else { const old = tEdit.name; if (old !== name) { moveItems(old, name); if (fType === old) fType = name; if (sel === old) sel = name } tEdit.name = name; tEdit.icon = ic }
+  if (isNew) { types.push({name, icon: ic, extra}); sel = name } else { const old = tEdit.name; if (old !== name) { moveItems(old, name); if (fType === old) fType = name; if (sel === old) sel = name } tEdit.name = name; tEdit.icon = ic; tEdit.extra = extra }
   tEdit = null; typesChanged(sel, name); drawTm(); toast(isNew ? `เพิ่มประเภท ${name} แล้ว` : 'บันทึกประเภทแล้ว') });
 
 /* ---------- จัดการแผนก ---------- */
@@ -497,7 +520,7 @@ $('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; setPh
 $('fromPic').onclick = () => $('fCode').click();
 $('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('กำลังอ่านรูป');
   try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('ไม่พบบาร์โค้ดในรูป ลองถ่ายใกล้ขึ้นให้ภาพคมชัด') } catch { say('อ่านรูปนี้ไม่ได้ ลองใหม่อีกครั้ง') } };
-document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', ({sn: 'สแกนเลขเครื่อง SN', asset: 'สแกนเลขสินทรัพย์', imei: 'สแกนเลข IMEI'})[k], code => { $(k).value = code; k === 'imei' ? badImei() : dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', ({sn: 'สแกนเลขเครื่อง SN', asset: 'สแกนเลขสินทรัพย์', imei: 'สแกนเลข IMEI', monSn: 'สแกน SN หน้าจอ', monAsset: 'สแกนเลขสินทรัพย์หน้าจอ'})[k], code => { $(k).value = code; k === 'imei' ? badImei() : dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
 
 /* ---------- นำเข้า / ส่งออก ---------- */
 async function saveFile(name, text, type) {
@@ -522,18 +545,18 @@ $('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = 
     if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes(); if (j.depts) { depts = cleanDepts([...depts, ...cleanDepts(j.depts)]); saveDepts() } } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
     let n = 0, skip = 0, noImei = 0; const put = [];
     for (const x of rows) { const v = Object.fromEntries(FIELDS.map(([k]) => [k, String(x?.[k] ?? '').trim().slice(0, 500)])); if (!v.sn || !v.model) { skip++; continue }
-      const old = items.find(i => norm(i.sn) === norm(v.sn)), other = v.asset && items.find(i => i !== old && norm(i.asset) === norm(v.asset)); if (other) { skip++; continue }
+      const old = items.find(i => norm(i.sn) === norm(v.sn)), other = ['sn','asset','monSn','monAsset'].some(k => clash(k, v[k], old)) || (v.monSn && norm(v.monSn) === norm(v.sn)); v.tel = cleanTel(v.tel); if (other) { skip++; continue }
       if (old) for (const [k] of FIELDS) if (x[k] === undefined) v[k] = old[k] || ''; /* ไฟล์ไม่มีคอลัมน์นี้ ให้คงค่าเดิม */
       if (v.imei) { const c = cleanImei(v.imei); if (imeiOk(c) && !items.some(i => i !== old && i.imei === c)) v.imei = c; else { v.imei = old?.imei || ''; noImei++ } }
       v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; if (!STATUS[v.status]) v.status = 'ใช้งาน';
       const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
       items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes(); adoptDepts() }
-    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขสินทรัพย์ซ้ำ` : '') + (noImei ? ` ไม่ได้นำเข้า IMEI ที่ผิดหรือซ้ำ ${noImei} เลข` : ''));
+    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขซ้ำ` : '') + (noImei ? ` ไม่ได้นำเข้า IMEI ที่ผิดหรือซ้ำ ${noImei} เลข` : ''));
   } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
 $('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
-const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
+const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', tel: a[9] || '', monModel: a[10] || '', monSn: a[11] || '', monAsset: a[12] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
 try { if (sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
 items = demo; draw();
 (async () => {
