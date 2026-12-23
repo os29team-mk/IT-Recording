@@ -181,7 +181,7 @@ const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','�
 
 /* บัญชีแอดมิน: เก็บเฉพาะค่าแฮชของรหัสผ่าน วิธีเปลี่ยนอยู่ใน README
    เป็นการล็อกระดับหน้าจอ ไม่ใช่ความปลอดภัยฝั่งเซิร์ฟเวอร์ */
-const ADMIN = {user: 'admin', salt: '00899dfc80b452b1e6cc5169cb90d361', hash: '158343e6e3c399fbb62a89b2854176ac64e23702fefead7f61d21bda38ea173d'};
+const ADMIN = {user: 'admin', salt: '', hash: ''}; /* ไม่ใช้เมื่อเชื่อม Google Sheet รหัสอยู่ใน Apps Script เท่านั้น */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
