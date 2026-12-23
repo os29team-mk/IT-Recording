@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ชั้นอุปกรณ์ไอที</title>
-<meta name="claude:search" content="Thai-language IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages equipment types with a gallery of IT icons with type, model, serial number, asset number, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
+<meta name="claude:search" content="Thai-language IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages departments and equipment types with a gallery of IT icons with type, model, serial number, asset number, IMEI, remark, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Cpath d='M8 9v14M12 9v14M17 9v14M20 9v14M24 9v14' stroke='white' stroke-width='2'/%3E%3Cpath d='M4 16h24' stroke='%23ff4d5a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -51,15 +51,16 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
 .drop svg{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}.drop .tag{animation:sway .8s .3s ease}
 @keyframes sway{25%{transform:rotate(7deg)}55%{transform:rotate(-5deg)}80%{transform:rotate(2deg)}}
 @keyframes drop{0%{transform:translateY(-90px) rotate(8deg);opacity:0}60%{transform:none;opacity:1}75%{transform:scale(1.08,.92)}}
-@media(max-width:760px){.shelf{grid-template-columns:repeat(var(--m,3),minmax(0,1fr))}.shelf button{padding:10px 0 8px}.shelf .tag{font-size:13px;padding-inline:3px}.shelf b{font-size:19px}.bar .add{display:none}.shelf svg{width:78%}}
+@media(max-width:760px){.shelf{grid-template-columns:repeat(var(--m,3),minmax(0,1fr))}.shelf button{padding:10px 0 8px}.shelf .tag{font-size:13px;padding-inline:3px}.shelf b{font-size:19px}.bar .add{display:none}.bar{gap:8px}.bar h1{font-size:clamp(20px,6.2vw,28px)}.bar .btn{padding-inline:10px;font-size:14px;gap:5px}.shelf svg{width:78%}}
 </style>
 <header class="top"><div class="wrap">
   <div class="bar"><h1>ชั้นอุปกรณ์ไอที</h1>
     <button class="btn add adm" id="addTop">เพิ่มอุปกรณ์</button><button class="btn add guest" data-login>เข้าสู่ระบบแอดมิน</button>
     <details class="menu" id="menu"><summary class="btn">ข้อมูล</summary><div>
-      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button><button id="out" class="adm">ออกจากระบบแอดมิน</button></div></details>
+      <button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button></div></details>
+    <button class="btn adm" id="out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>ออกจากระบบ</button>
   </div>
-  <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
+  <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, IMEI, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
   <div class="shelf" id="shelf" aria-label="กรองตามประเภท"></div>
 </div></header>
 
@@ -77,19 +78,20 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
 @keyframes beam{from{top:0}to{top:100%}}
 .st{position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:#fff;color:#10131a}.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:6px;background:var(--c)}
 .body{padding:14px 16px 16px;display:grid;gap:3px;width:100%}.body strong{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.body small{font-size:14px;color:var(--soft)}
+.body .rm{color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .code{display:grid;grid-template-columns:70px 1fr;font-size:14px}.code span:first-child{color:var(--soft)}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}td button{border:0;background:none;padding:0;font-weight:600;text-align:start;color:var(--blue)}
 .scroll{overflow-x:auto}
 .empty{text-align:center;padding:40px 0 60px}.empty svg{width:130px}.empty p{margin:8px 0 16px}
 .more{display:block;margin:22px auto}main{padding-bottom:110px}
 .dock{display:none}
-@media(max-width:760px){.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.dock .btn{min-height:50px;padding-inline:8px}.seg{display:none}.tools h2{flex-basis:100%}.tools select{flex:1}.tools .btn{flex:1 1 100%}
+@media(max-width:760px){.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.dock .btn{min-height:50px;padding-inline:8px}.seg{display:none}.tools h2{flex-basis:100%}.tools select{flex:1 1 40%}.tools .btn{flex:1 1 40%;padding-inline:8px}
 .grid{gap:12px;grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.pic{width:104px;height:auto;min-height:128px}.pic svg{height:auto;width:84px}.card .st{position:static;justify-self:start;background:var(--tint);color:var(--ink);margin-top:4px}}
 </style>
 <main class="wrap">
   <div class="tools"><h2 id="count" aria-live="polite"></h2>
     <select id="fDept" aria-label="แผนก"></select><select id="fStat" aria-label="สถานะ"></select>
-    <button class="btn adm" data-types>จัดการประเภท</button>
+    <button class="btn adm" data-types>จัดการประเภท</button><button class="btn adm" data-depts>จัดการแผนก</button>
     <div class="seg" id="view"><button data-v="card">การ์ด</button><button data-v="table">ตาราง</button></div></div>
   <p class="demo" id="demo" hidden>รายการที่เห็นเป็นข้อมูลตัวอย่าง<span class="adm"> ล้างได้จากเมนู “ข้อมูล”</span></p>
   <p class="demo guest">โหมดดูอย่างเดียว ต้องเข้าสู่ระบบแอดมินจึงจะเพิ่ม แก้ไข หรือลบได้</p>
@@ -108,9 +110,9 @@ dialog::backdrop{background:#06121fa8}dialog[open]{animation:up .28s cubic-bezie
 .hit input{animation:hit 1s}@keyframes hit{0%{background:#ffcf4a}}
 fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;margin-bottom:6px}
 .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
-.types label{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}.types svg{height:52px;padding:5px 8px;border-radius:9px;background:light-dark(#d3e4f3,#2c4a68);display:block;margin:0 auto 5px;max-width:100%}.types input{position:absolute;opacity:0;inset:0}
-.types label:has(:checked){background:var(--tint);border-color:var(--blue);font-weight:600}.types label:has(:checked) svg{animation:sway .5s}.types label:has(:focus-visible){outline:3px solid #f2a900}
-.types .plus{border:1.5px dashed var(--soft);border-radius:14px;background:none;color:var(--blue);font-weight:600;font-size:14px;min-height:88px;padding:6px;line-height:1.3}
+.types label{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}.types svg{height:52px;padding:5px 8px;border-radius:9px;background:light-dark(#d3e4f3,#2c4a68);display:block;margin:0 auto 5px;max-width:100%}.types label input{position:absolute;opacity:0;inset:0;min-height:0;width:auto;padding:0}
+.types label{font-weight:400}.types label:has(:checked){background:var(--tint);border-color:var(--blue);font-weight:600}.types label:has(:checked) svg{animation:sway .5s}.types label:has(:focus-visible){outline:3px solid #f2a900}
+.pen{position:absolute;top:-11px;right:0;min-height:44px;padding:0 4px;border:0;background:none;color:var(--blue);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:5px}.pen:hover{text-decoration:underline}.has{position:relative}
 .tl{list-style:none;margin:0;padding:6px 20px}.tl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.tl li:last-child{border:0}.tl svg{width:76px;height:56px;padding:6px;border-radius:12px;background:light-dark(#d3e4f3,#2c4a68);flex:none}.tl .nm{flex:1 1 90px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}.tl small{display:block;font-weight:400;color:var(--soft);font-size:14px}.tl .btn{padding-inline:14px}
 .mv{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--tint);border-radius:12px;padding:12px}.mv p{margin:0;flex:1 1 100%}.mv select{flex:1 1 130px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px}
 .photo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:14px}.photo img{width:120px;height:96px;object-fit:cover;border-radius:10px}.photo svg{height:80px}.photo div{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 220px}
@@ -128,19 +130,21 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 <dialog id="edit" aria-labelledby="eT"><form id="form" novalidate>
   <div class="head"><h2 id="eT"></h2><button type="button" class="btn" data-close>ปิด</button></div>
   <div class="form">
-    <fieldset class="wide"><legend>ประเภทอุปกรณ์</legend><div class="types" id="types"></div></fieldset>
+    <div class="f wide has" role="radiogroup" aria-labelledby="tyL"><span id="tyL">ประเภทอุปกรณ์</span><button type="button" class="pen" data-types aria-label="แก้ไขประเภทอุปกรณ์"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><div class="types" id="types"></div></div>
     <label class="f wide">รุ่นอุปกรณ์ (Model)<input id="model" list="models" autocomplete="off" maxlength="80"><span class="err"></span></label>
     <div class="f"><label for="sn">เลขเครื่อง (SN)</label><span class="with"><input id="sn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="sn"></button></span><span class="err"></span></div>
     <div class="f"><label for="asset">เลขสินทรัพย์</label><span class="with"><input id="asset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="asset"></button></span><span class="err"></span></div>
+    <div class="f wide"><label for="imei">เลข IMEI (เฉพาะเครื่องที่ใส่ซิมได้)</label><span class="with"><input id="imei" class="mono" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="ตัวเลข 15 หลัก"><button type="button" class="btn" data-scan="imei"></button></span><span class="err"></span></div>
     <label class="f">พื้นที่ใช้งาน (Zone)<input id="zone" list="zones" autocomplete="off" maxlength="60"></label>
-    <label class="f">แผนก (Department)<input id="dept" list="depts" autocomplete="off" maxlength="60"></label>
+    <div class="f has"><label for="dept">แผนก (Department)</label><button type="button" class="pen" data-depts aria-label="แก้ไขรายชื่อแผนก"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><select id="dept"></select></div>
     <label class="f">ผู้รับผิดชอบดูแล<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
     <label class="f">สถานะ<select id="status"></select></label>
+    <label class="f wide">หมายเหตุ (Remark)<textarea id="note" maxlength="500" placeholder="เช่น จอมีรอย, ส่งซ่อมวันที่, อุปกรณ์ที่มาด้วย"></textarea></label>
     <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">ถ่ายรูป</button><button type="button" class="btn" id="pick">เลือกรูป</button><button type="button" class="btn danger" id="unpic">ลบรูป</button></div></div>
-    <label class="f wide">หมายเหตุ<textarea id="note" maxlength="500"></textarea></label>
   </div>
   <div class="foot"><button type="button" class="btn" id="saveNext">บันทึกแล้วเพิ่มต่อ</button><button class="btn main">บันทึก</button></div>
-</form><datalist id="models"></datalist><datalist id="zones"></datalist><datalist id="depts"></datalist><datalist id="owners"></datalist></dialog>
+</form><datalist id="models"></datalist><datalist id="zones"></datalist><datalist id="owners"></datalist></dialog>
+<dialog id="dm" aria-labelledby="dT"></dialog>
 <dialog id="tm" aria-labelledby="tT"></dialog>
 <dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">เข้าสู่ระบบแอดมิน</h2><button type="button" class="btn" data-close>ปิด</button></div>
   <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f">ชื่อผู้ใช้<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">รหัสผ่าน<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
@@ -156,9 +160,10 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 {
 /* ---------- ตั้งค่า: แก้ประเภทและสถานะได้ที่นี่ ---------- */
 const TYPES = [['Computer','computer'],['Notebook','notebook'],['HHT','hht'],['Tablet','tablet'],['Mobile','mobile'],['Printer','printer']]; /* ค่าเริ่มต้น [ชื่อ, ไอคอน] แก้ในแอพได้ที่ปุ่ม “จัดการประเภท” */
+const DEPTS = ['FV','BU','FS','BK','FZ','SNACK','GROCERY','WINE','CTC','NF','O2O','BSB SALE','SR','CS','CO','GA','GR','OS','HR']; /* ค่าเริ่มต้น เพิ่ม/ลบในแอพได้ที่ปุ่ม “จัดการแผนก” */
 const FULL = {HHT:'HHT (Hand-Held Terminal)'};
 const STATUS = {'ใช้งาน':'#1f9d62','สำรอง':'#2f80d0','ส่งซ่อม':'#f2a900','เลิกใช้':'#8a93a3'};
-const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
+const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['imei','IMEI'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
 
 /* บัญชีแอดมิน: เก็บเฉพาะค่าแฮชของรหัสผ่าน วิธีเปลี่ยนอยู่ใน README
    เป็นการล็อกระดับหน้าจอ ไม่ใช่ความปลอดภัยฝั่งเซิร์ฟเวอร์ */
@@ -223,15 +228,15 @@ const store = {
 const pref = { get(k) { try { return localStorage.getItem('it-shelf-' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('it-shelf-' + k, v) } catch {} } };
 
 const SAMPLE = [
- ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','บัญชี','สุดารัตน์ แสงทอง','ใช้งาน'],
- ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','คลังสินค้า โซน C','คลังสินค้า','ธนกฤต บุญมา','ใช้งาน'],
- ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','จุดรับสินค้า','คลังสินค้า','ธนกฤต บุญมา','ส่งซ่อม'],
- ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','ห้องประชุม 1','ฝ่ายขาย','ปวีณา ศรีสุข','ใช้งาน'],
- ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','ฝ่ายขาย','ปวีณา ศรีสุข','ใช้งาน'],
- ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','ชั้น 3 โซน B','ไอที','กิตติพงษ์ วงศ์ดี','สำรอง'],
- ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','ชั้น 2 โซน B','บุคคล','อรทัย พูนผล','ใช้งาน'],
- ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','ชั้น 2 โซน A','บัญชี','สุดารัตน์ แสงทอง','ใช้งาน'],
- ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','ฝ่ายขาย','ปวีณา ศรีสุข','เลิกใช้']];
+ ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน'],
+ ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','คลังสินค้า โซน C','GR','ธนกฤต บุญมา','ใช้งาน'],
+ ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','จุดรับสินค้า','GR','ธนกฤต บุญมา','ส่งซ่อม'],
+ ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','ห้องประชุม 1','BSB SALE','ปวีณา ศรีสุข','ใช้งาน'],
+ ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','BSB SALE','ปวีณา ศรีสุข','ใช้งาน','350000000123451'],
+ ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','ชั้น 3 โซน B','OS','กิตติพงษ์ วงศ์ดี','สำรอง'],
+ ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','ชั้น 2 โซน B','HR','อรทัย พูนผล','ใช้งาน'],
+ ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน'],
+ ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','BSB SALE','ปวีณา ศรีสุข','เลิกใช้']];
 
 const cleanTypes = l => Array.isArray(l) ? l.map(x => ({name: String(x?.name ?? '').trim().slice(0, 30), icon: Object.hasOwn(ART, x?.icon) ? x.icon : 'box'})).filter((x, i, a) => x.name && a.findIndex(y => norm(y.name) === norm(x.name)) === i) : [];
 let types = []; try { types = cleanTypes(JSON.parse(pref.get('types'))) } catch {}
@@ -239,6 +244,11 @@ if (!types.length) types = TYPES.map(([name, icon]) => ({name, icon}));
 const saveTypes = () => pref.set('types', JSON.stringify(types));
 /* อุปกรณ์ที่มีประเภทซึ่งยังไม่อยู่ในรายการ (จากไฟล์นำเข้าหรือข้อมูลเดิม) ให้เพิ่มประเภทนั้นไว้ ไม่ให้เครื่องหาย */
 const adoptTypes = () => { let n = 0; for (const i of items) if (!types.some(t => t.name === i.type)) { types.push({name: i.type, icon: i.type === 'Network' ? 'router' : 'box'}); n++ } if (n) saveTypes() };
+const cleanDepts = l => Array.isArray(l) ? l.map(x => String(x ?? '').trim().slice(0, 60)).filter((x, i, a) => x && a.findIndex(y => norm(y) === norm(x)) === i) : [];
+let depts = [...DEPTS]; try { const d = JSON.parse(pref.get('depts')); if (Array.isArray(d)) depts = cleanDepts(d) } catch {}
+const saveDepts = () => pref.set('depts', JSON.stringify(depts));
+/* แผนกที่อุปกรณ์เดิมหรือไฟล์นำเข้าใช้อยู่ แต่ยังไม่มีในรายการ ให้เพิ่มไว้ ไม่ให้ข้อมูลหาย */
+const adoptDepts = () => { let n = 0; for (const i of items) if (i.dept) { const d = depts.find(x => norm(x) === norm(i.dept)); if (d) i.dept = d; else { depts.push(i.dept); n++ } } if (n) saveDepts() };
 let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, photo = '';
 const sorted = () => [...items].sort((a, b) => b.t - a.t);
 const uniq = k => [...new Set(items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
@@ -278,7 +288,7 @@ const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boo
     words.every(w => FIELDS.some(([k]) => norm(i[k]).includes(w)))) };
 const options = (el, first, list) => { const v = el.value; el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); el.value = list.includes(v) ? v : '' };
 function draw(drop) {
-  options($('fDept'), 'ทุกแผนก', uniq('dept')); options($('fStat'), 'ทุกสถานะ', Object.keys(STATUS));
+  options($('fDept'), 'ทุกแผนก', depts.filter(d => items.some(i => i.dept === d))); options($('fStat'), 'ทุกสถานะ', Object.keys(STATUS));
   if (fType && !allTypes().includes(fType)) fType = '';
   $('shelf').className = 'shelf' + (fType ? ' on' : '');
   const n = types.length; $('shelf').style.setProperty('--n', n <= 8 ? Math.max(n, 4) : n <= 16 ? Math.ceil(n / 2) : 8); $('shelf').style.setProperty('--m', n === 5 || n === 6 || n === 9 ? 3 : 4);
@@ -292,8 +302,8 @@ function drawList() {
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
   $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p><button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
-   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button><td>${esc(i.type)}<td class="mono">${esc(i.sn)}<td class="mono">${esc(i.asset || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}</tr>`).join('')}</tbody></table></div>`
-   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span><small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small><span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
+   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>IMEI<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ<th>หมายเหตุ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button><td>${esc(i.type)}<td class="mono">${esc(i.sn)}<td class="mono">${esc(i.asset || '-')}<td class="mono">${esc(i.imei || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
+   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}<small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small>${i.note ? `<small class="rm">หมายเหตุ: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
    + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
 }
 $('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
@@ -301,14 +311,18 @@ $('list').onclick = e => { const n = e.target.closest('[data-new]'), c = e.targe
 $('view').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; pref.set('view', v); drawList() } };
 $('q').oninput = $('fDept').onchange = $('fStat').onchange = () => { shown = 60; drawList() };
 let wide = innerWidth > 760; addEventListener('resize', () => { if (wide !== innerWidth > 760) { wide = !wide; drawList() } });
-const lookup = code => { const c = norm(code), hit = items.find(i => norm(i.sn) === c || norm(i.asset) === c); if (hit) openInfo(hit.id); return hit };
+const cleanImei = s => { s = String(s ?? ''); return s.match(/(?:^|\D)(\d{15})(?!\d)/)?.[1] || s.replace(/\D/g, '') };
+/* หลักสุดท้ายของ IMEI เป็นเลขตรวจสอบ (Luhn) ใช้จับการพิมพ์หรือสแกนผิด */
+const imeiOk = s => /^\d{15}$/.test(s) && [...s].reduce((t, c, i) => { const d = c * (i % 2 ? 2 : 1); return t + (d / 10 | 0) + d % 10 }, 0) % 10 === 0;
+const CODES = ['sn','asset','imei'];
+const lookup = code => { const c = norm(code), hit = items.find(i => norm(i.sn) === c || norm(i.asset) === c || (i.imei && i.imei === cleanImei(code))); if (hit) openInfo(hit.id); return hit };
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q && !lookup(q)) { const m = matches(); if (m.length === 1) openInfo(m[0].id) } };
 $('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแกนเพื่อค้นหา', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
 
 /* ---------- รายละเอียด ---------- */
 function openInfo(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (k !== 'note' || i.note)).map(([k, n]) => `<div><dt>${n}</dt><dd class="${k === 'sn' || k === 'asset' ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${(k === 'sn' || k === 'asset') && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && ((k !== 'note' && k !== 'imei') || i[k])).map(([k, n]) => `<div><dt>${n}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
@@ -318,7 +332,7 @@ function openInfo(id) {
 }
 
 /* ---------- ฟอร์ม ---------- */
-const TEXT = ['model','sn','asset','zone','dept','owner','status','note'];
+const TEXT = ['model','sn','asset','imei','zone','dept','owner','status','note'];
 $('status').innerHTML = Object.keys(STATUS).map(s => `<option>${s}</option>`).join('');
 const formType = () => document.querySelector('[name=type]:checked')?.value || types[0].name;
 const setErr = (id, m) => { $(id).closest('.f').querySelector('.err').textContent = m };
@@ -330,33 +344,36 @@ const draft = {
   load() { try { return JSON.parse(sessionStorage.getItem('it-draft')) } catch { return null } } };
 const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
 const drawTypes = sel => { if (!allTypes().includes(sel)) sel = types[0].name;
-  $('types').innerHTML = types.map(t => `<label><input type="radio" name="type" value="${esc(t.name)}" ${t.name === sel ? 'checked' : ''}>${icon(t.icon)}${esc(t.name)}</label>`).join('') + '<button type="button" class="plus" data-types>จัดการประเภท</button>' };
+  $('types').innerHTML = types.map(t => `<label><input type="radio" name="type" value="${esc(t.name)}" ${t.name === sel ? 'checked' : ''}>${icon(t.icon)}${esc(t.name)}</label>`).join('') };
+const drawDepts = sel => { $('dept').innerHTML = '<option value="">เลือกแผนก</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); $('dept').value = depts.includes(sel) ? sel : '' };
 function openEdit(item, pre = {}) {
   if (!allowed()) return;
   cur = item; const v = {type: fType || types[0].name, status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || '';
   $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
-  drawTypes(v.type);
+  drawTypes(v.type); drawDepts(v.dept);
   TEXT.forEach(k => $(k).value = v[k] || '');
-  for (const [l, k] of [['models','model'],['zones','zone'],['depts','dept'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
-  ['model','sn','asset'].forEach(k => setErr(k, '')); syncType();
+  for (const [l, k] of [['models','model'],['zones','zone'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
+  ['model','sn','asset','imei'].forEach(k => setErr(k, '')); syncType();
   if (!$('edit').open) $('edit').showModal(); $('edit').scrollTop = 0;
 }
 $('types').onchange = syncType;
-$('form').oninput = e => { if (['model','sn','asset'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
+$('form').oninput = e => { if (['model','sn','asset','imei'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
 const dup = k => { const v = norm($(k).value), d = v && items.find(i => i !== cur && norm(i[k]) === v); setErr(k, d ? `เลขนี้มีอยู่แล้ว: ${d.model}` : ''); return !!d };
 $('sn').onchange = () => dup('sn'); $('asset').onchange = () => dup('asset');
+const badImei = () => { const v = $('imei').value = cleanImei($('imei').value); if (v && !imeiOk(v)) { setErr('imei', v.length === 15 ? 'เลข IMEI ไม่ถูกต้อง ตรวจตัวเลขอีกครั้ง' : `IMEI ต้องมี 15 หลัก ตอนนี้มี ${v.length} หลัก`); return true } return dup('imei') };
+$('imei').onchange = badImei;
 /* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
-$('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const next = {model:'sn', sn:'asset', asset:'zone', zone:'dept', dept:'owner', owner:'status'}[e.target.id]; if (next) $(next).focus() } };
+$('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const next = {model:'sn', sn:'asset', asset:'imei', imei:'zone', zone:'dept', dept:'owner', owner:'status'}[e.target.id]; if (next) $(next).focus() } };
 async function save(again) {
   if (!allowed()) return;
-  const v = read();
+  const imeiBad = badImei(), v = read();
   setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
-  const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset'].filter(Boolean);
+  const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', imeiBad && 'imei'].filter(Boolean);
   if (!v.sn) { setErr('sn', 'กรุณาใส่หรือสแกนเลขเครื่อง'); bad.push('sn') }
   if (bad.length) { $(bad[0]).focus(); return }
   const it = {id: cur?.id || uid(), ...v, photo, t: Date.now()};
   items = items.filter(x => x.id !== it.id); items.push(it); draft.clear(); draw(it.type);
-  if (again) { openEdit(null, {...v, sn: '', asset: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
+  if (again) { openEdit(null, {...v, sn: '', asset: '', imei: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
   await persist(() => store.put([it]), `บันทึก ${it.model} แล้ว`);
 }
 $('form').onsubmit = e => { e.preventDefault(); save(false) };
@@ -396,6 +413,31 @@ $('tm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) re
   let sel = formType();
   if (isNew) { types.push({name, icon: ic}); sel = name } else { const old = tEdit.name; if (old !== name) { moveItems(old, name); if (fType === old) fType = name; if (sel === old) sel = name } tEdit.name = name; tEdit.icon = ic }
   tEdit = null; typesChanged(sel, name); drawTm(); toast(isNew ? `เพิ่มประเภท ${name} แล้ว` : 'บันทึกประเภทแล้ว') });
+
+/* ---------- จัดการแผนก ---------- */
+let dDel = '';
+const deptCount = d => items.filter(i => i.dept === d).length;
+function drawDm() {
+  $('dm').innerHTML = `<div class="head"><h2 id="dT">แผนก</h2><button type="button" class="btn" data-close>ปิด</button></div><form id="dForm" novalidate style="padding:16px 20px 6px"><div class="f"><label for="dName">เพิ่มแผนกใหม่</label><span class="with"><input id="dName" maxlength="60" autocomplete="off" placeholder="ชื่อแผนก"><button class="btn" style="background:light-dark(#0b4f8a,#7fbcf2);color:light-dark(#fff,#0b1522)">เพิ่ม</button></span><span class="err" role="alert"></span></div></form>
+  <ul class="tl">${depts.map((d, n) => { const c = deptCount(d); return `<li style="padding:5px 0"><span class="nm">${esc(d)}${c ? `<small>${c} เครื่อง</small>` : ''}</span><button class="btn danger" data-n="${n}" data-a="del" aria-label="ลบ ${esc(d)}">ลบ</button>${dDel === d ? `<div class="mv"><p>มีอุปกรณ์ ${c} เครื่องในแผนกนี้ ย้ายไปที่แผนกใด</p><select id="dMove" aria-label="ย้ายไปแผนก"><option value="">ไม่ระบุแผนก</option>${depts.filter(x => x !== d).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn danger" data-n="${n}" data-a="move">ย้ายแล้วลบ</button></div>` : ''}</li>` }).join('') || '<li>ยังไม่มีแผนก</li>'}</ul>`;
+}
+/* sel = แผนกที่ให้เลือกอยู่ในฟอร์มอุปกรณ์ที่เปิดค้างไว้ */
+const deptsChanged = sel => { saveDepts(); draw(); if ($('edit').open) { drawDepts(sel); draft.save() } if ($('dm').open) { const y = $('dm').scrollTop; drawDm(); $('dm').scrollTop = y } };
+function removeDept(d, to = '') {
+  const at = depts.indexOf(d), sel = $('dept').value, moved = items.filter(i => i.dept === d);
+  moved.forEach(i => i.dept = to); if (moved.length) persist(() => store.put(moved));
+  depts = depts.filter(x => x !== d); dDel = ''; deptsChanged(sel === d ? to : sel);
+  toast(`ลบแผนก ${d} แล้ว`, 'เลิกทำ', () => { if (depts.some(x => norm(x) === norm(d))) return toast('มีแผนกชื่อนี้อยู่แล้ว'); depts.splice(at, 0, d); const back = moved.filter(i => items.includes(i) && i.dept === to); back.forEach(i => i.dept = d); if (back.length) persist(() => store.put(back)); deptsChanged(sel === d && $('dept').value === to ? d : $('dept').value) });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-depts]') && allowed()) { dDel = ''; drawDm(); $('dm').showModal(); $('dm').scrollTop = 0 } });
+$('dm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allowed()) return; const d = depts[b.dataset.n], a = b.dataset.a;
+  if (a === 'move') return removeDept(d, $('dMove').value);
+  if (a === 'del' && !deptCount(d)) return removeDept(d);
+  dDel = a === 'del' ? d : ''; const y = $('dm').scrollTop; drawDm(); $('dm').scrollTop = y; if (dDel) $('dMove').focus() };
+$('dm').addEventListener('input', e => { if (e.target.id === 'dName') setErr('dName', '') });
+$('dm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) return; const d = $('dName').value.trim();
+  const err = !d ? 'กรุณาใส่ชื่อแผนก' : depts.some(x => norm(x) === norm(d)) ? 'มีแผนกชื่อนี้อยู่แล้ว' : ''; if (err) { setErr('dName', err); $('dName').focus(); return }
+  depts.push(d); deptsChanged($('edit').open ? d : ''); $('dName').focus({preventScroll: true}); toast(`เพิ่มแผนก ${d} แล้ว`) });
 
 /* ---------- รูปภาพ ---------- */
 const loadImg = src => new Promise((ok, no) => { const m = new Image; m.onload = () => ok(m); m.onerror = no; m.src = src });
@@ -455,7 +497,7 @@ $('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; setPh
 $('fromPic').onclick = () => $('fCode').click();
 $('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('กำลังอ่านรูป');
   try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('ไม่พบบาร์โค้ดในรูป ลองถ่ายใกล้ขึ้นให้ภาพคมชัด') } catch { say('อ่านรูปนี้ไม่ได้ ลองใหม่อีกครั้ง') } };
-document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', k === 'sn' ? 'สแกนเลขเครื่อง SN' : 'สแกนเลขสินทรัพย์', code => { $(k).value = code; dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', ({sn: 'สแกนเลขเครื่อง SN', asset: 'สแกนเลขสินทรัพย์', imei: 'สแกนเลข IMEI'})[k], code => { $(k).value = code; k === 'imei' ? badImei() : dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
 
 /* ---------- นำเข้า / ส่งออก ---------- */
 async function saveFile(name, text, type) {
@@ -466,8 +508,10 @@ async function saveFile(name, text, type) {
 }
 const stamp = () => { const d = new Date, p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` };
 const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"` };
-$('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => cell(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
-$('xJson').onclick = () => { $('menu').open = false; saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, items}), 'application/json') };
+/* เลขล้วนยาวๆ ให้ Excel เก็บเป็นข้อความ ไม่กลายเป็น 3.5E+14 หรือตัดเลข 0 ข้างหน้า */
+const codeCell = v => /^\d+(E\d+)?$/i.test(v) ? `"=""${v}"""` : cell(v);
+$('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => (CODES.includes(k) ? codeCell : cell)(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
+$('xJson').onclick = () => { $('menu').open = false; saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
 $('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
 const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
   for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
@@ -475,24 +519,28 @@ const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.
 $('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !allowed()) return;
   try { const buf = await f.arrayBuffer(); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(buf) } catch { s = new TextDecoder('windows-874').decode(buf) }
     s = s.replace(/^\ufeff/, ''); let rows;
-    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes() } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? '' : (r[j] || '').replace(/^'(?=[=+\-@])/, '')]))) }
-    let n = 0, skip = 0; const put = [];
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes(); if (j.depts) { depts = cleanDepts([...depts, ...cleanDepts(j.depts)]); saveDepts() } } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
+    let n = 0, skip = 0, noImei = 0; const put = [];
     for (const x of rows) { const v = Object.fromEntries(FIELDS.map(([k]) => [k, String(x?.[k] ?? '').trim().slice(0, 500)])); if (!v.sn || !v.model) { skip++; continue }
       const old = items.find(i => norm(i.sn) === norm(v.sn)), other = v.asset && items.find(i => i !== old && norm(i.asset) === norm(v.asset)); if (other) { skip++; continue }
+      if (old) for (const [k] of FIELDS) if (x[k] === undefined) v[k] = old[k] || ''; /* ไฟล์ไม่มีคอลัมน์นี้ ให้คงค่าเดิม */
+      if (v.imei) { const c = cleanImei(v.imei); if (imeiOk(c) && !items.some(i => i !== old && i.imei === c)) v.imei = c; else { v.imei = old?.imei || ''; noImei++ } }
       v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; if (!STATUS[v.status]) v.status = 'ใช้งาน';
       const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
-      items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes() }
-    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขสินทรัพย์ซ้ำ` : ''));
+      items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes(); adoptDepts() }
+    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขสินทรัพย์ซ้ำ` : '') + (noImei ? ` ไม่ได้นำเข้า IMEI ที่ผิดหรือซ้ำ ${noImei} เลข` : ''));
   } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
 $('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
-const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
+const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
 try { if (sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
 items = demo; draw();
 (async () => {
   const ok = await store.open();
-  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved; const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) } adoptTypes() } else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
+  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved; const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
+      const map = {'บัญชี':'CS','คลังสินค้า':'GR','ฝ่ายขาย':'BSB SALE','ไอที':'OS','บุคคล':'HR'}, fix = items.filter(i => i.demo && Object.hasOwn(map, i.dept)); fix.forEach(i => i.dept = map[i.dept]); if (fix.length) await store.put(fix); /* ข้อมูลตัวอย่างรุ่นเก่า */
+      adoptTypes(); adoptDepts() } else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
   else toast('เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล รายการจะหายเมื่อปิดหน้า');
   const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
 })();
