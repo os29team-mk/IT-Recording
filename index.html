@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ชั้นอุปกรณ์ไอที</title>
-<meta name="claude:search" content="Thai-language IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages departments and equipment types with a gallery of IT icons with type, model, serial number, asset number, IMEI, remark, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
+<title>IT Asset Shelf</title>
+<meta name="claude:search" content="IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages departments and equipment types with a gallery of IT icons with type, model, serial number, asset number, IMEI, remark, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Cpath d='M8 9v14M12 9v14M17 9v14M20 9v14M24 9v14' stroke='white' stroke-width='2'/%3E%3Cpath d='M4 16h24' stroke='%23ff4d5a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -54,14 +54,14 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
 @media(max-width:760px){.shelf{grid-template-columns:repeat(var(--m,3),minmax(0,1fr))}.shelf button{padding:10px 0 8px}.shelf .tag{font-size:13px;padding-inline:3px}.shelf b{font-size:19px}.bar .add{display:none}.bar{gap:8px}.bar h1{font-size:clamp(20px,6.2vw,28px)}.bar .btn{padding-inline:10px;font-size:14px;gap:5px}.shelf svg{width:78%}}
 </style>
 <header class="top"><div class="wrap">
-  <div class="bar"><h1>ชั้นอุปกรณ์ไอที</h1>
-    <button class="btn add adm" id="addTop">เพิ่มอุปกรณ์</button><button class="btn add guest" data-login>เข้าสู่ระบบแอดมิน</button>
-    <details class="menu" id="menu"><summary class="btn">ข้อมูล</summary><div>
-      <button id="sync" hidden>รีเฟรชข้อมูล</button><button id="up" class="adm" hidden>อัปโหลดข้อมูลจากเครื่องนี้</button><button id="xCsv">ส่งออกเป็น Excel (CSV)</button><button id="xJson" class="adm">สำรองข้อมูลพร้อมรูป</button><button id="imp" class="adm">นำเข้า CSV หรือไฟล์สำรอง</button><button id="clr" class="danger adm">ล้างข้อมูลตัวอย่าง</button><button id="viewOut" class="guest" hidden>ออกจากโหมดดู</button></div></details>
-    <button class="btn adm" id="out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>ออกจากระบบ</button>
+  <div class="bar"><h1>IT Asset Shelf</h1>
+    <button class="btn add adm" id="addTop">Add device</button><button class="btn add guest" data-login>Admin sign in</button>
+    <details class="menu" id="menu"><summary class="btn">Data</summary><div>
+      <button id="sync" hidden>Refresh data</button><button id="up" class="adm" hidden>Upload data from this device</button><button id="xCsv">Export to Excel (CSV)</button><button id="xJson" class="adm">Back up with photos</button><button id="imp" class="adm">Import CSV or backup</button><button id="clr" class="danger adm">Clear sample data</button><button id="viewOut" class="guest" hidden>Exit view mode</button></div></details>
+    <button class="btn adm" id="out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Sign out</button>
   </div>
-  <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา SN, IMEI, เลขสินทรัพย์, รุ่น, ผู้ดูแล"><button type="button" class="btn" id="scanFind"></button></form>
-  <div class="shelf" id="shelf" aria-label="กรองตามประเภท"></div>
+  <form class="find" id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search" placeholder="Search SN, IMEI, asset no., model, owner"><button type="button" class="btn" id="scanFind"></button></form>
+  <div class="shelf" id="shelf" aria-label="Filter by type"></div>
 </div></header>
 
 <style>
@@ -90,14 +90,14 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;fon
 </style>
 <main class="wrap">
   <div class="tools"><h2 id="count" aria-live="polite"></h2>
-    <select id="fDept" aria-label="แผนก"></select><select id="fStat" aria-label="สถานะ"></select>
-    <button class="btn adm" data-types>จัดการประเภท</button><button class="btn adm" data-depts>จัดการแผนก</button>
-    <div class="seg" id="view"><button data-v="card">การ์ด</button><button data-v="table">ตาราง</button></div></div>
-  <p class="demo" id="demo" hidden>รายการที่เห็นเป็นข้อมูลตัวอย่าง<span class="adm"> ล้างได้จากเมนู “ข้อมูล”</span></p>
-  <p class="demo guest">โหมดดูอย่างเดียว ต้องเข้าสู่ระบบแอดมินจึงจะเพิ่ม แก้ไข หรือลบได้</p>
+    <select id="fDept" aria-label="Department"></select><select id="fStat" aria-label="Status"></select>
+    <button class="btn adm" data-types>Manage types</button><button class="btn adm" data-depts>Manage departments</button>
+    <div class="seg" id="view"><button data-v="card">Cards</button><button data-v="table">Table</button></div></div>
+  <p class="demo" id="demo" hidden>The devices shown are sample data.<span class="adm"> Clear them from the “Data” menu.</span></p>
+  <p class="demo guest">View only. Sign in as admin to add, edit or delete.</p>
   <div id="list"></div>
 </main>
-<nav class="dock"><button class="btn" id="scanDock"></button><button class="btn main adm" id="addDock">เพิ่มอุปกรณ์</button><button class="btn guest" data-login>แอดมิน</button></nav>
+<nav class="dock"><button class="btn" id="scanDock"></button><button class="btn main adm" id="addDock">Add device</button><button class="btn guest" data-login>Admin</button></nav>
 
 <style>
 dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:94dvh;border-radius:22px;overflow:auto}
@@ -130,39 +130,39 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 @media(max-width:620px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0}.form{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:104px 1fr auto}}
 </style>
 <dialog id="edit" aria-labelledby="eT"><form id="form" novalidate>
-  <div class="head"><h2 id="eT"></h2><button type="button" class="btn" data-close>ปิด</button></div>
+  <div class="head"><h2 id="eT"></h2><button type="button" class="btn" data-close>Close</button></div>
   <div class="form">
-    <div class="f wide has" role="radiogroup" aria-labelledby="tyL"><span id="tyL">ประเภทอุปกรณ์</span><button type="button" class="pen" data-types aria-label="แก้ไขประเภทอุปกรณ์"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><div class="types" id="types"></div></div>
-    <div class="part" id="cpu"><h3><span id="cpuI"></span>ส่วนที่ 1: CPU (ตัวเครื่อง)</h3>
-    <label class="f wide">รุ่นอุปกรณ์ (Model)<input id="model" list="models" autocomplete="off" maxlength="80"><span class="err"></span></label>
-    <div class="f"><label for="sn">เลขเครื่อง (SN)</label><span class="with"><input id="sn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="sn"></button></span><span class="err"></span></div>
-    <div class="f"><label for="asset">เลขสินทรัพย์</label><span class="with"><input id="asset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="asset"></button></span><span class="err"></span></div>
+    <div class="f wide has" role="radiogroup" aria-labelledby="tyL"><span id="tyL">Device type</span><button type="button" class="pen" data-types aria-label="Edit device type"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>Edit</button><div class="types" id="types"></div></div>
+    <div class="part" id="cpu"><h3><span id="cpuI"></span>Part 1: CPU</h3>
+    <label class="f wide">Model<input id="model" list="models" autocomplete="off" maxlength="80"><span class="err"></span></label>
+    <div class="f"><label for="sn">Serial number (SN)</label><span class="with"><input id="sn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="sn"></button></span><span class="err"></span></div>
+    <div class="f"><label for="asset">Asset number</label><span class="with"><input id="asset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="asset"></button></span><span class="err"></span></div>
     </div>
-    <div class="part" id="mon" hidden><h3><span id="monI"></span>ส่วนที่ 2: หน้าจอ (Monitor)</h3>
-    <label class="f wide">รุ่นหน้าจอ<input id="monModel" list="monModels" autocomplete="off" maxlength="80"></label>
-    <div class="f"><label for="monSn">SN หน้าจอ</label><span class="with"><input id="monSn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monSn"></button></span><span class="err"></span></div>
-    <div class="f"><label for="monAsset">เลขสินทรัพย์หน้าจอ</label><span class="with"><input id="monAsset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monAsset"></button></span><span class="err"></span></div>
+    <div class="part" id="mon" hidden><h3><span id="monI"></span>Part 2: Monitor</h3>
+    <label class="f wide">Monitor model<input id="monModel" list="monModels" autocomplete="off" maxlength="80"></label>
+    <div class="f"><label for="monSn">Monitor SN</label><span class="with"><input id="monSn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monSn"></button></span><span class="err"></span></div>
+    <div class="f"><label for="monAsset">Monitor asset number</label><span class="with"><input id="monAsset" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><button type="button" class="btn" data-scan="monAsset"></button></span><span class="err"></span></div>
     </div>
-    <div class="f" id="imeiF" hidden><label for="imei">เลข IMEI</label><span class="with"><input id="imei" class="mono" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="ตัวเลข 15 หลัก"><button type="button" class="btn" data-scan="imei"></button></span><span class="err"></span></div>
-    <label class="f" id="telF" hidden>เบอร์โทร<input id="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="เช่น 081-234-5678"><span class="err"></span></label>
-    <label class="f">พื้นที่ใช้งาน (Zone)<input id="zone" list="zones" autocomplete="off" maxlength="60"></label>
-    <div class="f has"><label for="dept">แผนก (Department)</label><button type="button" class="pen" data-depts aria-label="แก้ไขรายชื่อแผนก"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>แก้ไข</button><select id="dept"></select></div>
-    <label class="f">ผู้รับผิดชอบดูแล<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
-    <label class="f">สถานะ<select id="status"></select></label>
-    <label class="f wide">หมายเหตุ (Remark)<textarea id="note" maxlength="500" placeholder="เช่น จอมีรอย, ส่งซ่อมวันที่, อุปกรณ์ที่มาด้วย"></textarea></label>
-    <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">ถ่ายรูป</button><button type="button" class="btn" id="pick">เลือกรูป</button><button type="button" class="btn danger" id="unpic">ลบรูป</button></div></div>
+    <div class="f" id="imeiF" hidden><label for="imei">IMEI</label><span class="with"><input id="imei" class="mono" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="15 digits"><button type="button" class="btn" data-scan="imei"></button></span><span class="err"></span></div>
+    <label class="f" id="telF" hidden>Phone number<input id="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="e.g. 081-234-5678"><span class="err"></span></label>
+    <label class="f">Zone<input id="zone" list="zones" autocomplete="off" maxlength="60"></label>
+    <div class="f has"><label for="dept">Department</label><button type="button" class="pen" data-depts aria-label="Edit department list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>Edit</button><select id="dept"></select></div>
+    <label class="f">Owner<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
+    <label class="f">Status<select id="status"></select></label>
+    <label class="f wide">Remark<textarea id="note" maxlength="500" placeholder="e.g. scratched screen, repair date, accessories"></textarea></label>
+    <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">Take photo</button><button type="button" class="btn" id="pick">Choose photo</button><button type="button" class="btn danger" id="unpic">Remove photo</button></div></div>
   </div>
-  <div class="foot"><button type="button" class="btn" id="saveNext">บันทึกแล้วเพิ่มต่อ</button><button class="btn main">บันทึก</button></div>
+  <div class="foot"><button type="button" class="btn" id="saveNext">Save and add another</button><button class="btn main">Save</button></div>
 </form><datalist id="models"></datalist><datalist id="monModels"></datalist><datalist id="zones"></datalist><datalist id="owners"></datalist></dialog>
 <dialog id="dm" aria-labelledby="dT"></dialog>
 <dialog id="tm" aria-labelledby="tT"></dialog>
-<dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">เข้าสู่ระบบแอดมิน</h2><button type="button" class="btn" data-close>ปิด</button></div>
-  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f" id="userF">ชื่อผู้ใช้<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">รหัสผ่าน<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
-  <div class="foot"><button type="button" class="btn" id="lSwap" hidden>เข้าสู่ระบบแอดมิน</button><button class="btn main" id="lGo">เข้าสู่ระบบ</button></div></form></dialog>
+<dialog id="login" aria-labelledby="lT" style="max-width:420px"><form id="lForm" novalidate><div class="head"><h2 id="lT">Admin sign in</h2><button type="button" class="btn" data-close>Close</button></div>
+  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f" id="userF">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">Password<input id="pass" type="password" autocomplete="current-password"><span class="err" role="alert"></span></label></div>
+  <div class="foot"><button type="button" class="btn" id="lSwap" hidden>Admin sign in</button><button class="btn main" id="lGo">Sign in</button></div></form></dialog>
 <dialog id="info" aria-labelledby="iT"></dialog>
-<dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>ไฟฉาย</button><button class="btn" data-close>ปิด</button></div>
+<dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>Flashlight</button><button class="btn" data-close>Close</button></div>
   <div class="eye"><video id="vid" playsinline muted></video><div class="box" id="box"></div></div>
-  <p class="msg" id="camMsg" aria-live="polite"></p><div class="foot" style="background:none;border:0"><button class="btn" id="snap">กดถ่าย</button><button class="btn" id="fromPic">อ่านจากรูปถ่าย</button></div></dialog>
+  <p class="msg" id="camMsg" aria-live="polite"></p><div class="foot" style="background:none;border:0"><button class="btn" id="snap">Capture</button><button class="btn" id="fromPic">Read from photo</button></div></dialog>
 <input type="file" id="fShoot" accept="image/*" capture="environment" hidden><input type="file" id="fPick" accept="image/*" hidden><input type="file" id="fCode" accept="image/*" hidden><input type="file" id="fImp" accept=".json,.csv" hidden>
 <div id="toast" popover="manual" role="status"></div>
 
@@ -176,8 +176,15 @@ const cloud = !!API;
 const TYPES = [['Computer','computer'],['Notebook','notebook'],['HHT','hht'],['Tablet','tablet'],['Mobile','mobile'],['Printer','printer']]; /* ค่าเริ่มต้น [ชื่อ, ไอคอน] แก้ในแอพได้ที่ปุ่ม “จัดการประเภท” */
 const DEPTS = ['FV','BU','FS','BK','FZ','SNACK','GROCERY','WINE','CTC','NF','O2O','BSB SALE','SR','CS','CO','GA','GR','OS','HR']; /* ค่าเริ่มต้น เพิ่ม/ลบในแอพได้ที่ปุ่ม “จัดการแผนก” */
 const FULL = {HHT:'HHT (Hand-Held Terminal)'};
-const STATUS = {'ใช้งาน':'#1f9d62','สำรอง':'#2f80d0','ส่งซ่อม':'#f2a900','เลิกใช้':'#8a93a3'};
-const FIELDS = [['type','ประเภท'],['model','รุ่น'],['sn','เลขเครื่อง SN'],['asset','เลขสินทรัพย์'],['monModel','รุ่นหน้าจอ'],['monSn','SN หน้าจอ'],['monAsset','เลขสินทรัพย์หน้าจอ'],['imei','IMEI'],['tel','เบอร์โทร'],['zone','Zone'],['dept','แผนก'],['owner','ผู้รับผิดชอบ'],['status','สถานะ'],['note','หมายเหตุ']];
+const STATUS = {'In use':'#1f9d62','Spare':'#2f80d0','In repair':'#f2a900','Retired':'#8a93a3'};
+const dev = n => n + (n === 1 ? ' device' : ' devices');
+/* ชื่อไทยเดิม: ให้ข้อมูลที่บันทึกไว้และไฟล์ CSV รุ่นภาษาไทยยังใช้ได้ */
+const TH_STATUS = {'ใช้งาน':'In use','สำรอง':'Spare','ส่งซ่อม':'In repair','เลิกใช้':'Retired'};
+const TH_FIELDS = {type:'ประเภท',model:'รุ่น',sn:'เลขเครื่อง SN',asset:'เลขสินทรัพย์',monModel:'รุ่นหน้าจอ',monSn:'SN หน้าจอ',monAsset:'เลขสินทรัพย์หน้าจอ',tel:'เบอร์โทร',dept:'แผนก',owner:'ผู้รับผิดชอบ',status:'สถานะ',note:'หมายเหตุ'};
+const enStatus = i => { if (Object.hasOwn(TH_STATUS, i.status)) i.status = TH_STATUS[i.status]; return i };
+/* ข้อความจาก Google Apps Script เป็นภาษาไทย แปลตามรหัสข้อผิดพลาด */
+const ERR = {auth:'Your session has ended. Sign in again.',pass:'Wrong username or password',wait:'Too many wrong attempts. Wait 5 minutes.',setup:'Google Sheet is not set up. Run setup in Apps Script.',busy:'Someone else is saving. Try again.',dup:'This SN, asset number or IMEI already exists in Google Sheet',conflict:'Someone else changed this device first. Close it and open it again.',bad:'Some details are missing or invalid',server:'Google Sheet had a problem. Try again.'};
+const FIELDS = [['type','Type'],['model','Model'],['sn','Serial number'],['asset','Asset number'],['monModel','Monitor model'],['monSn','Monitor SN'],['monAsset','Monitor asset number'],['imei','IMEI'],['tel','Phone number'],['zone','Zone'],['dept','Department'],['owner','Owner'],['status','Status'],['note','Remark']];
 
 /* บัญชีแอดมิน: เก็บเฉพาะค่าแฮชของรหัสผ่าน วิธีเปลี่ยนอยู่ใน README
    เป็นการล็อกระดับหน้าจอ ไม่ใช่ความปลอดภัยฝั่งเซิร์ฟเวอร์ */
@@ -220,12 +227,12 @@ const ART = {
  usb: r(44,4,32,26,2,D)+r(50,11,7,9,1,S)+r(63,11,7,9,1,S)+r(36,28,48,66,9,W)+r(36,28,48,12,5,Y)+`<path d="M60 84V52M60 72l-10-7v-6M60 66l10-6v-5" stroke="${S}" stroke-width="3.500" fill="none"/><circle cx="60" cy="50" r="4" fill="${S}"/>`,
  webcam: `<circle cx="60" cy="40" r="32" fill="${W}"/><circle cx="60" cy="40" r="20" fill="${S}"/><circle cx="60" cy="40" r="11" fill="${G}"/><circle cx="55" cy="35" r="3.500" fill="#fff"/><circle cx="60" cy="14" r="2.500" fill="${R}"/><path d="M50 72h20l8 22H42z" fill="${D}"/>`
 };
-const ICONS = {computer:'คอมพิวเตอร์',aio:'All-in-One',notebook:'โน้ตบุ๊ก',monitor:'จอภาพ',tablet:'แท็บเล็ต',mobile:'มือถือ',hht:'HHT',scanner:'ปืนสแกน',printer:'ปรินเตอร์',label:'เครื่องพิมพ์ฉลาก',pos:'POS',server:'เซิร์ฟเวอร์',router:'เราเตอร์',switch:'สวิตช์',ap:'Wi-Fi AP',ups:'เครื่องสำรองไฟ',disk:'ฮาร์ดดิสก์',usb:'แฟลชไดรฟ์',keyboard:'คีย์บอร์ด',mouse:'เมาส์',headset:'หูฟัง',webcam:'เว็บแคม',phone:'โทรศัพท์',projector:'โปรเจกเตอร์',tv:'ทีวี',cctv:'กล้องวงจรปิด',box:'อื่นๆ'};
+const ICONS = {computer:'Computer',aio:'All-in-One',notebook:'Notebook',monitor:'Monitor',tablet:'Tablet',mobile:'Mobile',hht:'HHT',scanner:'Scanner',printer:'Printer',label:'Label printer',pos:'POS',server:'Server',router:'Router',switch:'Switch',ap:'Wi-Fi AP',ups:'UPS',disk:'Hard disk',usb:'USB drive',keyboard:'Keyboard',mouse:'Mouse',headset:'Headset',webcam:'Webcam',phone:'Desk phone',projector:'Projector',tv:'TV',cctv:'CCTV',box:'Other'};
 const icon = k => `<svg viewBox="0 0 120 94" aria-hidden="true">${Object.hasOwn(ART, k) ? ART[k] : ART.box}</svg>`;
 const art = t => icon(types.find(x => x.name === t)?.icon);
 const SCAN = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M8 8v8M12 8v8M16 8v8"/></svg>`;
-$('scanFind').innerHTML = SCAN + 'สแกน'; $('scanDock').innerHTML = SCAN + 'สแกนค้นหา';
-document.querySelectorAll('[data-scan]').forEach(b => b.innerHTML = SCAN + 'สแกน');
+$('scanFind').innerHTML = SCAN + 'Scan'; $('scanDock').innerHTML = SCAN + 'Scan to find';
+document.querySelectorAll('[data-scan]').forEach(b => b.innerHTML = SCAN + 'Scan');
 
 /* ---------- ที่เก็บข้อมูล (IndexedDB ในเครื่อง) ----------
    ถ้าจะต่อฐานข้อมูลกลางภายหลัง เปลี่ยนเฉพาะ store.all / put / del */
@@ -242,15 +249,15 @@ const store = {
 const pref = { get(k) { try { return localStorage.getItem('it-shelf-' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('it-shelf-' + k, v) } catch {} } };
 
 const SAMPLE = [
- ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน','','','Dell P2422H','CNP2422H7K31','IT-2567-0002'],
- ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','คลังสินค้า โซน C','GR','ธนกฤต บุญมา','ใช้งาน'],
- ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','จุดรับสินค้า','GR','ธนกฤต บุญมา','ส่งซ่อม'],
- ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','ห้องประชุม 1','BSB SALE','ปวีณา ศรีสุข','ใช้งาน'],
- ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','นอกสถานที่','BSB SALE','ปวีณา ศรีสุข','ใช้งาน','350000000123451','0815550142'],
- ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','ชั้น 3 โซน B','OS','กิตติพงษ์ วงศ์ดี','สำรอง'],
- ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','ชั้น 2 โซน B','HR','อรทัย พูนผล','ใช้งาน'],
- ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','ชั้น 2 โซน A','CS','สุดารัตน์ แสงทอง','ใช้งาน'],
- ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','ชั้น 1 เคาน์เตอร์','BSB SALE','ปวีณา ศรีสุข','เลิกใช้']];
+ ['Computer','Dell OptiPlex 7010','DX7010A48213','IT-2567-0001','Floor 2 Zone A','CS','Sudarat Saengthong','In use','','','Dell P2422H','CNP2422H7K31','IT-2567-0002'],
+ ['HHT','Zebra TC52','ZB52K2210945','IT-2567-0014','Warehouse Zone C','GR','Thanakrit Boonma','In use'],
+ ['HHT','Honeywell CT60','HW60M0083317','IT-2566-0032','Receiving','GR','Thanakrit Boonma','In repair'],
+ ['Tablet','iPad 10th Gen','IPX10F7K2Q4M','IT-2567-0021','Meeting room 1','BSB SALE','Paweena Srisuk','In use'],
+ ['Mobile','Samsung Galaxy A55','SGA55R3W7710','IT-2568-0005','Off site','BSB SALE','Paweena Srisuk','In use','350000000123451','0815550142'],
+ ['Notebook','Lenovo ThinkPad E14','LNE14PF4T90B','IT-2568-0011','Floor 3 Zone B','OS','Kittipong Wongdee','Spare'],
+ ['Notebook','HP ProBook 440 G10','HP440CD3281K','IT-2567-0040','Floor 2 Zone B','HR','Orathai Poonphol','In use'],
+ ['Printer','Brother HL-L2370DN','BR2370E78125','IT-2565-0008','Floor 2 Zone A','CS','Sudarat Saengthong','In use'],
+ ['Computer','Acer Veriton X','ACVX4690G105','IT-2563-0027','Floor 1 Counter','BSB SALE','Paweena Srisuk','Retired']];
 
 const cleanTypes = l => Array.isArray(l) ? l.map(x => ({name: String(x?.name ?? '').trim().slice(0, 30), icon: Object.hasOwn(ART, x?.icon) ? x.icon : 'box', extra: ['', 'pc', 'tel'].includes(x?.extra) ? x.extra : {computer: 'pc', mobile: 'tel', tablet: 'tel'}[x?.icon] || ''})).filter((x, i, a) => x.name && a.findIndex(y => norm(y.name) === norm(x.name)) === i) : [];
 let types = []; try { if (!cloud) types = cleanTypes(JSON.parse(pref.get('types'))) } catch {}
@@ -275,7 +282,7 @@ const homeToast = () => ([...document.querySelectorAll('dialog[open]')].at(-1) |
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { if (d.contains(toastEl)) { homeToast(); if (tm) try { toastEl.showPopover() } catch {} } }));
 const toast = (text, act, fn) => { const t = toastEl; t.textContent = text; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { hide(); fn() }; t.append(b) }
   const hide = () => { clearTimeout(tm); tm = 0; try { t.hidePopover() } catch {} }; hide(); homeToast(); try { t.showPopover() } catch {} clearTimeout(tm); tm = setTimeout(hide, act ? 7000 : 3200) };
-const saveErr = e => cloud ? 'บันทึกไม่สำเร็จ: ' + e.message : 'บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลก่อนปิดหน้านี้';
+const saveErr = e => cloud ? 'Could not save: ' + e.message : 'Could not save on this device. Storage may be full. Back up your data before closing this page.';
 const persist = async (fn, ok) => { try { await fn(); if (ok) toast(ok); return true } catch (e) { toast(saveErr(e)); if (cloud) { digest = ''; sync() } return false } };
 
 /* ---------- Google Sheet (ใช้เมื่อใส่ API) ---------- */
@@ -283,10 +290,10 @@ let adminTok = '', viewTok = '', digest = '', syncing = false, pending = 0, wrot
 try { if (cloud) { adminTok = sessionStorage.getItem('it-cloud-admin') || ''; viewTok = localStorage.getItem('it-cloud-view') || '' } } catch {}
 const keepTok = (role, t) => { try { if (role === 'admin') { adminTok = t; t ? sessionStorage.setItem('it-cloud-admin', t) : sessionStorage.removeItem('it-cloud-admin') } else { viewTok = t; t ? localStorage.setItem('it-cloud-view', t) : localStorage.removeItem('it-cloud-view') } } catch {} };
 async function api(action, data = {}) {
-  let r; try { const q = await fetch(API, {method: 'POST', body: JSON.stringify({action, token: adminTok || viewTok, ...data})}); r = await q.json() } catch { throw Object.assign(new Error('เชื่อมต่อ Google Sheet ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'), {code: 'net'}) }
+  let r; try { const q = await fetch(API, {method: 'POST', body: JSON.stringify({action, token: adminTok || viewTok, ...data})}); r = await q.json() } catch { throw Object.assign(new Error('Cannot reach Google Sheet. Check your internet connection and try again.'), {code: 'net'}) }
   if (r.ok) return r;
   if (r.error === 'auth' && adminTok && action !== 'login') { setAdmin(false); if (action !== 'save') return api(action, data) }
-  throw Object.assign(new Error(r.message), {code: r.error});
+  throw Object.assign(new Error(ERR[r.error] || ERR.server), {code: r.error});
 }
 /* เขียนทีละคำสั่งตามลำดับ */
 const queue = f => { pending++; const p = chain.then(f); chain = p.catch(() => {}); return p.finally(() => { pending--; wrote++ }) };
@@ -312,14 +319,14 @@ async function sync(manual) {
   syncing = true; const w = wrote;
   try { const r = await api('load', {digest}); loading = locked = false;
     if (w === wrote && !pending && !$('tm').open && !$('dm').open && !r.same) { apply(r); digest = r.digest; cache.set('kv', 'data', {items: r.items, types: r.types, depts: r.depts}) } else drawList();
-    if (manual) toast('ข้อมูลเป็นล่าสุดแล้ว');
+    if (manual) toast('Data is up to date');
   } catch (e) { loading = false;
     if (e.code === 'auth') { keepTok('view', ''); items = []; digest = ''; locked = true; cache.wipe(); draw(); if (!$('login').open) openLogin('view') } else { drawList(); if (manual || !items.length) toast(e.message) }
   } finally { syncing = false }
 }
 function apply(r) { /* อัปเดตในตัวเดิม เพื่อให้ปุ่มเลิกทำและหน้าต่างที่เปิดอยู่ยังใช้ได้ */
   const was = new Map(items.map(i => [i.id, i]));
-  items = r.items.map(n => { const o = was.get(n.id) || {}, photo = o.photoId === n.photoId ? o.photo || '' : ''; return Object.assign(o, n, {photo}) });
+  items = r.items.map(n => { const o = was.get(n.id) || {}, photo = o.photoId === n.photoId ? o.photo || '' : ''; return enStatus(Object.assign(o, n, {photo})) });
   types = cleanTypes(r.types); if (!types.length) types = cleanTypes(TYPES.map(([name, icon]) => ({name, icon}))); depts = r.depts ? cleanDepts(r.depts) : [...DEPTS];
   confWait = 1; adoptTypes(); adoptDepts(); confWait = 0; draw();
 }
@@ -340,19 +347,19 @@ window.makeAdminHash = async p => { const salt = hex(crypto.getRandomValues(new 
 const setAdmin = on => { admin = on; document.body.classList.toggle('admin', on); if (cloud) { if (!on) keepTok('admin', ''); return } try { on ? sessionStorage.setItem('it-admin', ADMIN.hash) : sessionStorage.removeItem('it-admin') } catch {} };
 const allowed = () => { if (!admin) openLogin(); return admin };
 let lMode = 'admin';
-function openLogin(mode) { lMode = mode === 'view' ? 'view' : 'admin'; const v = lMode === 'view'; $('userF').hidden = v; $('lSwap').hidden = !v; $('lT').textContent = v ? 'ใส่รหัสเพื่อดูข้อมูล' : 'เข้าสู่ระบบแอดมิน'; $('menu').open = false; $('lForm').reset(); setErr('pass', ''); if (!$('login').open) $('login').showModal(); $(v ? 'pass' : 'user').focus() }
+function openLogin(mode) { lMode = mode === 'view' ? 'view' : 'admin'; const v = lMode === 'view'; $('userF').hidden = v; $('lSwap').hidden = !v; $('lT').textContent = v ? 'Enter the code to view data' : 'Admin sign in'; $('menu').open = false; $('lForm').reset(); setErr('pass', ''); if (!$('login').open) $('login').showModal(); $(v ? 'pass' : 'user').focus() }
 $('lSwap').onclick = () => openLogin('admin');
 document.querySelectorAll('[data-login]').forEach(b => b.onclick = () => openLogin('admin'));
 $('lForm').onsubmit = async e => { e.preventDefault();
-  const wait = Math.ceil((until - Date.now()) / 1000); if (wait > 0) return setErr('pass', `ลองผิดหลายครั้ง รออีก ${wait} วินาที`);
-  $('lGo').disabled = true; $('lGo').textContent = 'กำลังตรวจสอบ';
-  if (cloud) { try { const r = await api('login', {mode: lMode, user: $('user').value, pass: $('pass').value}); keepTok(r.role, r.token); if (r.role === 'admin') setAdmin(true); $('login').close(); $('lForm').reset(); locked = false; loading = !items.length; draw(); toast(r.role === 'admin' ? 'เข้าสู่ระบบแอดมินแล้ว' : 'เข้าดูข้อมูลได้แล้ว'); digest = ''; sync(); showUp() }
-    catch (x) { $('pass').value = ''; setErr('pass', x.message); $('pass').focus() } finally { $('lGo').disabled = false; $('lGo').textContent = 'เข้าสู่ระบบ' } return }
+  const wait = Math.ceil((until - Date.now()) / 1000); if (wait > 0) return setErr('pass', `Too many attempts. Wait ${wait} seconds.`);
+  $('lGo').disabled = true; $('lGo').textContent = 'Checking';
+  if (cloud) { try { const r = await api('login', {mode: lMode, user: $('user').value, pass: $('pass').value}); keepTok(r.role, r.token); if (r.role === 'admin') setAdmin(true); $('login').close(); $('lForm').reset(); locked = false; loading = !items.length; draw(); toast(r.role === 'admin' ? 'Signed in as admin' : 'You can now view the data'); digest = ''; sync(); showUp() }
+    catch (x) { $('pass').value = ''; setErr('pass', x.message); $('pass').focus() } finally { $('lGo').disabled = false; $('lGo').textContent = 'Sign in' } return }
   try { const ok = await hashPass($('pass').value, ADMIN.salt) === ADMIN.hash && norm($('user').value) === ADMIN.user;
-    if (ok) { fails = 0; setAdmin(true); $('login').close(); $('lForm').reset(); draw(); toast('เข้าสู่ระบบแอดมินแล้ว') }
-    else { if (++fails >= 5) { fails = 0; until = Date.now() + 30000 } $('pass').value = ''; setErr('pass', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); $('pass').focus() }
-  } catch { setErr('pass', 'ต้องเปิดผ่านลิงก์ https จึงจะเข้าสู่ระบบได้') } finally { $('lGo').disabled = false; $('lGo').textContent = 'เข้าสู่ระบบ' } };
-$('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false); draw(); toast('ออกจากระบบแล้ว'); if (cloud) { digest = ''; sync() } };
+    if (ok) { fails = 0; setAdmin(true); $('login').close(); $('lForm').reset(); draw(); toast('Signed in as admin') }
+    else { if (++fails >= 5) { fails = 0; until = Date.now() + 30000 } $('pass').value = ''; setErr('pass', 'Wrong username or password'); $('pass').focus() }
+  } catch { setErr('pass', 'Open the https link to sign in') } finally { $('lGo').disabled = false; $('lGo').textContent = 'Sign in' } };
+$('out').onclick = () => { $('menu').open = false; draft.clear(); setAdmin(false); draw(); toast('Signed out'); if (cloud) { digest = ''; sync() } };
 $('sync').hidden = !cloud; $('sync').onclick = () => { $('menu').open = false; sync(true) };
 $('menu').addEventListener('toggle', () => { $('viewOut').hidden = !cloud || !viewTok });
 $('viewOut').onclick = () => { $('menu').open = false; keepTok('view', ''); digest = ''; sync() };
@@ -363,7 +370,7 @@ const matches = () => { const words = norm($('q').value).split(/\s+/).filter(Boo
     words.every(w => (FIELDS.some(([k]) => norm(i[k]).includes(w)) || (/^\d[\d-]+$/.test(w) && norm(i.tel).includes(w.replace(/-/g, '')))))) };
 const options = (el, first, list) => { const v = el.value; el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); el.value = list.includes(v) ? v : '' };
 function draw(drop) {
-  options($('fDept'), 'ทุกแผนก', depts.filter(d => items.some(i => i.dept === d))); options($('fStat'), 'ทุกสถานะ', Object.keys(STATUS));
+  options($('fDept'), 'All departments', depts.filter(d => items.some(i => i.dept === d))); options($('fStat'), 'All statuses', Object.keys(STATUS));
   if (fType && !allTypes().includes(fType)) fType = '';
   $('shelf').className = 'shelf' + (fType ? ' on' : '');
   const n = types.length; $('shelf').style.setProperty('--n', n <= 8 ? Math.max(n, 4) : n <= 16 ? Math.ceil(n / 2) : 8); $('shelf').style.setProperty('--m', n === 5 || n === 6 || n === 9 ? 3 : 4);
@@ -371,17 +378,17 @@ function draw(drop) {
   $('demo').hidden = $('clr').hidden = !items.some(i => i.demo);
   drawList();
 }
-const sub = v => v ? `<div style="color:var(--soft);font-size:14px">จอ: ${esc(v)}</div>` : '';
+const sub = v => v ? `<div style="color:var(--soft);font-size:14px">Monitor: ${esc(v)}</div>` : '';
 function drawList() { drawRows(); if (view !== 'table' || innerWidth <= 760) loadPhotos(matches().slice(0, shown)) }
 function drawRows() {
   const m = matches(), page = m.slice(0, shown), q = $('q').value.trim();
-  $('count').textContent = m.length === items.length ? `อุปกรณ์ทั้งหมด ${m.length} เครื่อง` : `พบ ${m.length} จาก ${items.length} เครื่อง`;
+  $('count').textContent = m.length === items.length ? `${dev(m.length)} in total` : `${m.length} of ${dev(items.length)}`;
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
-  $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `ไม่พบ “${esc(q)}”` : 'ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง') : locked ? 'ต้องใส่รหัสก่อนดูข้อมูล' : loading ? 'กำลังโหลดข้อมูล' : 'ชั้นนี้ยังไม่มีอุปกรณ์'}</p>${locked ? '<button class="btn main" data-gate>ใส่รหัส</button>' : ''}<button class="btn main adm" data-new="${esc(q)}">${q ? 'เพิ่มเครื่องนี้โดยใช้เป็นเลข SN' : 'เพิ่มอุปกรณ์'}</button></div>`
-   : (table ? `<div class="scroll"><table><thead><tr><th>รุ่น<th>ประเภท<th>เลขเครื่อง SN<th>เลขสินทรัพย์<th>IMEI / เบอร์โทร<th>Zone / แผนก<th>ผู้ดูแล<th>สถานะ<th>หมายเหตุ</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
-   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>สินทรัพย์</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}${i.tel ? `<span class="code"><span>เบอร์โทร</span><span class="mono">${esc(i.tel)}</span></span>` : ''}${i.monModel || i.monSn ? `<span class="code"><span>หน้าจอ</span><span>${esc(i.monModel)}${i.monSn ? `<span class="mono" style="display:block">${esc(i.monSn)}</span>` : ''}</span></span>` : ''}<small>ดูแลโดย ${esc(i.owner || 'ยังไม่ระบุ')}</small>${i.note ? `<small class="rm">หมายเหตุ: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
-   + (m.length > shown ? `<button class="btn more" id="more">แสดงเพิ่มอีก ${Math.min(60, m.length - shown)} เครื่อง</button>` : '');
+  $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `No match for “${esc(q)}”` : 'No devices match these filters') : locked ? 'Enter the code to view data' : loading ? 'Loading data' : 'No devices on the shelf yet'}</p>${locked ? '<button class="btn main" data-gate>Enter code</button>' : ''}<button class="btn main adm" data-new="${esc(q)}">${q ? 'Add a device with this SN' : 'Add device'}</button></div>`
+   : (table ? `<div class="scroll"><table><thead><tr><th>Model<th>Type<th>Serial number<th>Asset number<th>IMEI / Phone<th>Zone / Department<th>Owner<th>Status<th>Remark</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
+   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>Asset</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}${i.tel ? `<span class="code"><span>Phone</span><span class="mono">${esc(i.tel)}</span></span>` : ''}${i.monModel || i.monSn ? `<span class="code"><span>Monitor</span><span>${esc(i.monModel)}${i.monSn ? `<span class="mono" style="display:block">${esc(i.monSn)}</span>` : ''}</span></span>` : ''}<small>Owner: ${esc(i.owner || 'Not set')}</small>${i.note ? `<small class="rm">Remark: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
+   + (m.length > shown ? `<button class="btn more" id="more">Show ${Math.min(60, m.length - shown)} more</button>` : '');
 }
 $('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
 $('list').onclick = e => { const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]'); if ('gate' in e.target.dataset) openLogin('view'); else if (e.target.id === 'more') { shown += 60; drawList() } else if (n) openEdit(null, {sn: n.dataset.new}); else if (c) openInfo(c.dataset.id) };
@@ -399,16 +406,16 @@ const GROUP = {sn:['sn','monSn'], monSn:['sn','monSn'], asset:['asset','monAsset
 const clash = (k, v, not) => norm(v) ? items.find(i => i.id !== not?.id && GROUP[k].some(g => norm(i[g]) === norm(v))) : undefined;
 const lookup = code => { const c = norm(code), hit = items.find(i => GROUP.sn.concat(GROUP.asset).some(k => c && norm(i[k]) === c) || (i.imei && i.imei === cleanImei(code))); if (hit) openInfo(hit.id); return hit };
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q && !lookup(q)) { const m = matches(); if (m.length === 1) openInfo(m[0].id) } };
-$('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'สแกนเพื่อค้นหา', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
+$('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'Scan to find', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
 
 /* ---------- รายละเอียด ---------- */
 function openInfo(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>ปิด</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (!OPTIONAL.includes(k) || i[k])).map(([k, n]) => `<div><dt>${n}${(k === 'sn' || k === 'asset') && (i.monSn || i.monAsset || i.monModel) ? ' (CPU)' : ''}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">คัดลอก</button>` : ''}</div>`).join('')}<div><dt>แก้ไขล่าสุด</dt><dd>${new Date(i.t).toLocaleDateString('th-TH', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>ลบ</button><button class="btn main" data-edit>แก้ไข</button></div>`;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>Close</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (!OPTIONAL.includes(k) || i[k])).map(([k, n]) => `<div><dt>${n}${(k === 'sn' || k === 'asset') && (i.monSn || i.monAsset || i.monModel) ? ' (CPU)' : ''}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">Copy</button>` : ''}</div>`).join('')}<div><dt>Last updated</dt><dd>${new Date(i.t).toLocaleDateString('en-GB', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>Delete</button><button class="btn main" data-edit>Edit</button></div>`;
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('คัดลอกแล้ว') } catch { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้') } }
+    if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied') } catch { toast('Copying is not available in this browser') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
-    if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); if (await persist(() => store.del([i.id]))) toast(`ลบ ${i.model} แล้ว`, 'เลิกทำ', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
+    if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); if (await persist(() => store.del([i.id]))) toast(`Deleted ${i.model}`, 'Undo', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
   $('info').dataset.id = i.id; if (!$('info').open) $('info').showModal(); loadPhotos([i]);
   $('info').scrollTop = 0;
 }
@@ -432,11 +439,11 @@ const draft = {
 const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
 const drawTypes = sel => { if (!allTypes().includes(sel)) sel = types[0].name;
   $('types').innerHTML = types.map(t => `<label><input type="radio" name="type" value="${esc(t.name)}" ${t.name === sel ? 'checked' : ''}>${icon(t.icon)}${esc(t.name)}</label>`).join('') };
-const drawDepts = sel => { $('dept').innerHTML = '<option value="">เลือกแผนก</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); $('dept').value = depts.includes(sel) ? sel : '' };
+const drawDepts = sel => { $('dept').innerHTML = '<option value="">Select department</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); $('dept').value = depts.includes(sel) ? sel : '' };
 function openEdit(item, pre = {}) {
   if (!allowed()) return;
-  cur = item; const v = {type: fType || types[0].name, status: 'ใช้งาน', ...item, ...pre}; photo = v.photo || ''; photoRef = pre.photoRef ?? (item?.photoId || ''); curRev = item?.rev || 0;
-  $('eT').textContent = item ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์'; $('saveNext').hidden = !!item;
+  cur = item; const v = {type: fType || types[0].name, status: 'In use', ...item, ...pre}; photo = v.photo || ''; photoRef = pre.photoRef ?? (item?.photoId || ''); curRev = item?.rev || 0;
+  $('eT').textContent = item ? 'Edit device' : 'Add device'; $('saveNext').hidden = !!item;
   drawTypes(v.type); drawDepts(v.dept);
   TEXT.forEach(k => $(k).value = v[k] || '');
   for (const [l, k] of [['models','model'],['monModels','monModel'],['zones','zone'],['owners','owner']]) $(l).innerHTML = uniq(k).map(x => `<option value="${esc(x)}">`).join('');
@@ -445,28 +452,28 @@ function openEdit(item, pre = {}) {
 }
 $('types').onchange = syncType;
 $('form').oninput = e => { if (['model','sn','asset','monSn','monAsset','imei','tel'].includes(e.target.id)) setErr(e.target.id, ''); draft.save() };
-const dup = k => { const v = $(k).value, d = clash(k, v, cur), same = k === 'monSn' && norm(v) && norm(v) === norm($('sn').value); setErr(k, d ? `เลขนี้มีอยู่แล้ว: ${d.model}` : same ? 'ซ้ำกับ SN ของ CPU' : ''); return !!d || same };
-const badTel = () => { const v = $('tel').value = cleanTel($('tel').value), bad = v && !/^\+?\d{9,15}$/.test(v); setErr('tel', bad ? 'เบอร์โทรไม่ถูกต้อง ตรวจจำนวนตัวเลขอีกครั้ง' : ''); return bad };
+const dup = k => { const v = $(k).value, d = clash(k, v, cur), same = k === 'monSn' && norm(v) && norm(v) === norm($('sn').value); setErr(k, d ? `Already used by: ${d.model}` : same ? 'Same as the CPU SN' : ''); return !!d || same };
+const badTel = () => { const v = $('tel').value = cleanTel($('tel').value), bad = v && !/^\+?\d{9,15}$/.test(v); setErr('tel', bad ? 'Invalid phone number. Check the number of digits.' : ''); return bad };
 $('tel').onchange = badTel; $('monSn').onchange = () => dup('monSn'); $('monAsset').onchange = () => dup('monAsset');
 $('sn').onchange = () => dup('sn'); $('asset').onchange = () => dup('asset');
-const badImei = () => { const v = $('imei').value = cleanImei($('imei').value); if (v && !imeiOk(v)) { setErr('imei', v.length === 15 ? 'เลข IMEI ไม่ถูกต้อง ตรวจตัวเลขอีกครั้ง' : `IMEI ต้องมี 15 หลัก ตอนนี้มี ${v.length} หลัก`); return true } return dup('imei') };
+const badImei = () => { const v = $('imei').value = cleanImei($('imei').value); if (v && !imeiOk(v)) { setErr('imei', v.length === 15 ? 'Invalid IMEI. Check the digits.' : `IMEI needs 15 digits. You entered ${v.length}.`); return true } return dup('imei') };
 $('imei').onchange = badImei;
 /* เครื่องยิงบาร์โค้ดแบบ USB/HHT ส่ง Enter ปิดท้าย ให้เลื่อนไปช่องถัดไปแทนการบันทึก */
 $('form').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const order = ['model','sn','asset','monModel','monSn','monAsset','imei','tel','zone','dept','owner','status'].filter(k => $(k).offsetParent), next = order[order.indexOf(e.target.id) + 1]; if (next) $(next).focus() } };
 async function save(again) {
   if (!allowed() || $('saveNext').disabled) return;
   const imeiBad = badImei(), telBad = badTel(), v = read();
-  setErr('model', v.model ? '' : 'กรุณาใส่รุ่นอุปกรณ์');
+  setErr('model', v.model ? '' : 'Enter the model');
   const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', dup('monSn') && 'monSn', dup('monAsset') && 'monAsset', imeiBad && 'imei', telBad && 'tel'].filter(Boolean);
-  if (!v.sn) { setErr('sn', 'กรุณาใส่หรือสแกนเลขเครื่อง'); bad.push('sn') }
+  if (!v.sn) { setErr('sn', 'Enter or scan the serial number'); bad.push('sn') }
   if (bad.length) { $(bad[0]).focus(); return }
   const it = {id: cur?.id || uid(), ...v, photo, t: Date.now(), ...(cloud ? {photoId: photoRef, rev: curRev} : {})}, btns = $('form').querySelectorAll('.foot .btn, [data-close]');
   /* บันทึกให้สำเร็จก่อนแล้วจึงปิดฟอร์ม ถ้าพลาด ข้อมูลที่กรอกยังอยู่ */
-  btns.forEach(b => b.disabled = true); const label = again ? $('saveNext') : $('form').querySelector('.foot .main'), old = label.textContent; label.textContent = 'กำลังบันทึก';
+  btns.forEach(b => b.disabled = true); const label = again ? $('saveNext') : $('form').querySelector('.foot .main'), old = label.textContent; label.textContent = 'Saving';
   try { await store.put([it]) } catch (e) { toast(saveErr(e)); if (e.code === 'auth') openLogin('admin'); else if (cloud) { digest = ''; sync() } return } finally { btns.forEach(b => b.disabled = false); label.textContent = old }
   items = items.filter(x => x.id !== it.id); items.push(it); draft.clear(); draw(it.type);
   if (again) { openEdit(null, {...v, sn: '', asset: '', monSn: '', monAsset: '', imei: '', tel: '', note: ''}); $('sn').focus() } else { $('edit').close(); scrollTo({top: 0, behavior: 'smooth'}) }
-  toast(`บันทึก ${it.model} แล้ว`);
+  toast(`Saved ${it.model}`);
 }
 $('form').onsubmit = e => { e.preventDefault(); save(false) };
 $('saveNext').onclick = () => save(true);
@@ -477,11 +484,11 @@ $('edit').addEventListener('cancel', e => { if ($('saveNext').disabled) return e
 /* ---------- จัดการประเภทอุปกรณ์ ---------- */
 let tEdit = null, tDel = null; /* tEdit: null = หน้ารายการ, 'new' หรือ ประเภทที่แก้ */
 const countOf = n => items.filter(i => i.type === n).length;
-const tHead = t => `<div class="head"><h2 id="tT">${t}</h2><button type="button" class="btn" data-close>ปิด</button></div>`;
+const tHead = t => `<div class="head"><h2 id="tT">${t}</h2><button type="button" class="btn" data-close>Close</button></div>`;
 function drawTm() {
   if (tEdit) { const v = tEdit === 'new' ? {name: '', icon: 'box', extra: ''} : tEdit;
-    $('tm').innerHTML = `<form id="tForm" novalidate>${tHead(tEdit === 'new' ? 'เพิ่มประเภทอุปกรณ์' : 'แก้ไขประเภทอุปกรณ์')}<div class="form"><label class="f wide">ชื่อประเภท<input id="tName" maxlength="30" autocomplete="off" placeholder="เช่น Monitor, Server, UPS" value="${esc(v.name)}"><span class="err" role="alert"></span></label><label class="f wide">ช่องข้อมูลเพิ่มเติม<select id="tExtra">${[['', 'ไม่มี'], ['pc', 'แยกส่วน CPU และหน้าจอ'], ['tel', 'เลข IMEI และเบอร์โทร']].map(([k, n]) => `<option value="${k}" ${k === v.extra ? 'selected' : ''}>${n}</option>`).join('')}</select></label><fieldset class="wide"><legend>เลือกไอคอน</legend><div class="types">${Object.entries(ICONS).map(([k, n]) => `<label><input type="radio" name="ico" value="${k}" ${k === v.icon ? 'checked' : ''}>${icon(k)}${n}</label>`).join('')}</div></fieldset></div><div class="foot"><button type="button" class="btn" data-a="back">ย้อนกลับ</button><button class="btn main">บันทึกประเภท</button></div></form>`;
-  } else $('tm').innerHTML = `${tHead('ประเภทอุปกรณ์')}<ul class="tl">${types.map((t, i) => { const c = countOf(t.name); return `<li>${icon(t.icon)}<span class="nm">${esc(t.name)}<small>${c} เครื่อง</small></span><button class="btn" data-a="edit" data-i="${i}" aria-label="แก้ไข ${esc(t.name)}">แก้ไข</button><button class="btn danger" data-a="del" data-i="${i}" aria-label="ลบ ${esc(t.name)}" ${types.length < 2 ? 'disabled' : ''}>ลบ</button>${tDel === t ? `<div class="mv"><p>มีอุปกรณ์ ${c} เครื่องในประเภทนี้ ย้ายไปที่ประเภทใด</p><select id="tMove" aria-label="ย้ายไปประเภท">${types.filter(x => x !== t).map(x => `<option>${esc(x.name)}</option>`).join('')}</select><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn danger" data-a="move" data-i="${i}">ย้ายแล้วลบ</button></div>` : ''}</li>` }).join('')}</ul><div class="foot"><button class="btn main" data-a="new">เพิ่มประเภท</button></div>`;
+    $('tm').innerHTML = `<form id="tForm" novalidate>${tHead(tEdit === 'new' ? 'Add device type' : 'Edit device type')}<div class="form"><label class="f wide">Type name<input id="tName" maxlength="30" autocomplete="off" placeholder="e.g. Monitor, Server, UPS" value="${esc(v.name)}"><span class="err" role="alert"></span></label><label class="f wide">Extra fields<select id="tExtra">${[['', 'None'], ['pc', 'Separate CPU and monitor'], ['tel', 'IMEI and phone number']].map(([k, n]) => `<option value="${k}" ${k === v.extra ? 'selected' : ''}>${n}</option>`).join('')}</select></label><fieldset class="wide"><legend>Choose an icon</legend><div class="types">${Object.entries(ICONS).map(([k, n]) => `<label><input type="radio" name="ico" value="${k}" ${k === v.icon ? 'checked' : ''}>${icon(k)}${n}</label>`).join('')}</div></fieldset></div><div class="foot"><button type="button" class="btn" data-a="back">Back</button><button class="btn main">Save type</button></div></form>`;
+  } else $('tm').innerHTML = `${tHead('Device type')}<ul class="tl">${types.map((t, i) => { const c = countOf(t.name); return `<li>${icon(t.icon)}<span class="nm">${esc(t.name)}<small>${dev(c)}</small></span><button class="btn" data-a="edit" data-i="${i}" aria-label="Edit ${esc(t.name)}">Edit</button><button class="btn danger" data-a="del" data-i="${i}" aria-label="Delete ${esc(t.name)}" ${types.length < 2 ? 'disabled' : ''}>Delete</button>${tDel === t ? `<div class="mv"><p>This type has ${dev(c)}. Move to which type?</p><select id="tMove" aria-label="Move to type">${types.filter(x => x !== t).map(x => `<option>${esc(x.name)}</option>`).join('')}</select><button class="btn" data-a="cancel">Cancel</button><button class="btn danger" data-a="move" data-i="${i}">Move and delete</button></div>` : ''}</li>` }).join('')}</ul><div class="foot"><button class="btn main" data-a="new">Add type</button></div>`;
 }
 /* sel = ประเภทที่ให้เลือกอยู่ในฟอร์มอุปกรณ์ที่เปิดค้างไว้ */
 const typesChanged = (sel, drop) => { saveTypes(); draw(drop); if ($('edit').open) { drawTypes(sel); syncType(); draft.save() } };
@@ -489,7 +496,7 @@ const moveItems = (from, to) => { const l = items.filter(i => i.type === from); 
 function removeType(t, to) {
   const at = types.indexOf(t), sel = formType(), moved = to ? moveItems(t.name, to) : [];
   types = types.filter(x => x !== t); tDel = null; if (fType === t.name) fType = ''; typesChanged(sel === t.name && to ? to : sel); drawTm();
-  toast(`ลบประเภท ${t.name} แล้ว`, 'เลิกทำ', () => { if (types.some(x => norm(x.name) === norm(t.name))) return toast('มีประเภทชื่อนี้อยู่แล้ว'); types.splice(at, 0, t); const back = moved.filter(i => items.includes(i) && i.type === to); back.forEach(i => i.type = t.name); if (back.length) persist(() => store.put(back)); typesChanged(formType()); if ($('tm').open) drawTm() });
+  toast(`Deleted type ${t.name}`, 'Undo', () => { if (types.some(x => norm(x.name) === norm(t.name))) return toast('This type name already exists'); types.splice(at, 0, t); const back = moved.filter(i => items.includes(i) && i.type === to); back.forEach(i => i.type = t.name); if (back.length) persist(() => store.put(back)); typesChanged(formType()); if ($('tm').open) drawTm() });
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-types]') && allowed()) { tEdit = tDel = null; drawTm(); $('tm').showModal() } });
 $('tm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allowed()) return; const t = types[b.dataset.i], a = b.dataset.a;
@@ -500,18 +507,18 @@ $('tm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allo
 $('tm').addEventListener('input', e => { if (e.target.id === 'tName') setErr('tName', '') });
 $('tm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) return;
   const name = $('tName').value.trim(), ic = document.querySelector('[name=ico]:checked').value, isNew = tEdit === 'new', extra = $('tExtra').value;
-  const err = !name ? 'กรุณาใส่ชื่อประเภท' : types.some(x => x !== tEdit && norm(x.name) === norm(name)) ? 'มีประเภทชื่อนี้อยู่แล้ว' : '';
+  const err = !name ? 'Enter a type name' : types.some(x => x !== tEdit && norm(x.name) === norm(name)) ? 'This type name already exists' : '';
   if (err) { setErr('tName', err); $('tName').focus(); return }
   let sel = formType();
   if (isNew) { types.push({name, icon: ic, extra}); sel = name } else { const old = tEdit.name; if (old !== name) { moveItems(old, name); if (fType === old) fType = name; if (sel === old) sel = name } tEdit.name = name; tEdit.icon = ic; tEdit.extra = extra }
-  tEdit = null; typesChanged(sel, name); drawTm(); toast(isNew ? `เพิ่มประเภท ${name} แล้ว` : 'บันทึกประเภทแล้ว') });
+  tEdit = null; typesChanged(sel, name); drawTm(); toast(isNew ? `Added type ${name}` : 'Type saved') });
 
 /* ---------- จัดการแผนก ---------- */
 let dDel = '';
 const deptCount = d => items.filter(i => i.dept === d).length;
 function drawDm() {
-  $('dm').innerHTML = `<div class="head"><h2 id="dT">แผนก</h2><button type="button" class="btn" data-close>ปิด</button></div><form id="dForm" novalidate style="padding:16px 20px 6px"><div class="f"><label for="dName">เพิ่มแผนกใหม่</label><span class="with"><input id="dName" maxlength="60" autocomplete="off" placeholder="ชื่อแผนก"><button class="btn" style="background:light-dark(#0b4f8a,#7fbcf2);color:light-dark(#fff,#0b1522)">เพิ่ม</button></span><span class="err" role="alert"></span></div></form>
-  <ul class="tl">${depts.map((d, n) => { const c = deptCount(d); return `<li style="padding:5px 0"><span class="nm">${esc(d)}${c ? `<small>${c} เครื่อง</small>` : ''}</span><button class="btn danger" data-n="${n}" data-a="del" aria-label="ลบ ${esc(d)}">ลบ</button>${dDel === d ? `<div class="mv"><p>มีอุปกรณ์ ${c} เครื่องในแผนกนี้ ย้ายไปที่แผนกใด</p><select id="dMove" aria-label="ย้ายไปแผนก"><option value="">ไม่ระบุแผนก</option>${depts.filter(x => x !== d).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn danger" data-n="${n}" data-a="move">ย้ายแล้วลบ</button></div>` : ''}</li>` }).join('') || '<li>ยังไม่มีแผนก</li>'}</ul>`;
+  $('dm').innerHTML = `<div class="head"><h2 id="dT">Department</h2><button type="button" class="btn" data-close>Close</button></div><form id="dForm" novalidate style="padding:16px 20px 6px"><div class="f"><label for="dName">Add a department</label><span class="with"><input id="dName" maxlength="60" autocomplete="off" placeholder="Department name"><button class="btn" style="background:light-dark(#0b4f8a,#7fbcf2);color:light-dark(#fff,#0b1522)">Add</button></span><span class="err" role="alert"></span></div></form>
+  <ul class="tl">${depts.map((d, n) => { const c = deptCount(d); return `<li style="padding:5px 0"><span class="nm">${esc(d)}${c ? `<small>${dev(c)}</small>` : ''}</span><button class="btn danger" data-n="${n}" data-a="del" aria-label="Delete ${esc(d)}">Delete</button>${dDel === d ? `<div class="mv"><p>This department has ${dev(c)}. Move to which department?</p><select id="dMove" aria-label="Move to department"><option value="">No department</option>${depts.filter(x => x !== d).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select><button class="btn" data-a="cancel">Cancel</button><button class="btn danger" data-n="${n}" data-a="move">Move and delete</button></div>` : ''}</li>` }).join('') || '<li>No departments yet</li>'}</ul>`;
 }
 /* sel = แผนกที่ให้เลือกอยู่ในฟอร์มอุปกรณ์ที่เปิดค้างไว้ */
 const deptsChanged = sel => { saveDepts(); draw(); if ($('edit').open) { drawDepts(sel); draft.save() } if ($('dm').open) { const y = $('dm').scrollTop; drawDm(); $('dm').scrollTop = y } };
@@ -519,7 +526,7 @@ function removeDept(d, to = '') {
   const at = depts.indexOf(d), sel = $('dept').value, moved = items.filter(i => i.dept === d);
   moved.forEach(i => i.dept = to); if (moved.length || cloud) moveAll('dept', d, to, moved);
   depts = depts.filter(x => x !== d); dDel = ''; deptsChanged(sel === d ? to : sel);
-  toast(`ลบแผนก ${d} แล้ว`, 'เลิกทำ', () => { if (depts.some(x => norm(x) === norm(d))) return toast('มีแผนกชื่อนี้อยู่แล้ว'); depts.splice(at, 0, d); const back = moved.filter(i => items.includes(i) && i.dept === to); back.forEach(i => i.dept = d); if (back.length) persist(() => store.put(back)); deptsChanged(sel === d && $('dept').value === to ? d : $('dept').value) });
+  toast(`Deleted department ${d}`, 'Undo', () => { if (depts.some(x => norm(x) === norm(d))) return toast('This department already exists'); depts.splice(at, 0, d); const back = moved.filter(i => items.includes(i) && i.dept === to); back.forEach(i => i.dept = d); if (back.length) persist(() => store.put(back)); deptsChanged(sel === d && $('dept').value === to ? d : $('dept').value) });
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-depts]') && allowed()) { dDel = ''; drawDm(); $('dm').showModal(); $('dm').scrollTop = 0 } });
 $('dm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allowed()) return; const d = depts[b.dataset.n], a = b.dataset.a;
@@ -528,18 +535,18 @@ $('dm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || !allo
   dDel = a === 'del' ? d : ''; const y = $('dm').scrollTop; drawDm(); $('dm').scrollTop = y; if (dDel) $('dMove').focus() };
 $('dm').addEventListener('input', e => { if (e.target.id === 'dName') setErr('dName', '') });
 $('dm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) return; const d = $('dName').value.trim();
-  const err = !d ? 'กรุณาใส่ชื่อแผนก' : depts.some(x => norm(x) === norm(d)) ? 'มีแผนกชื่อนี้อยู่แล้ว' : ''; if (err) { setErr('dName', err); $('dName').focus(); return }
-  depts.push(d); deptsChanged($('edit').open ? d : ''); $('dName').focus({preventScroll: true}); toast(`เพิ่มแผนก ${d} แล้ว`) });
+  const err = !d ? 'Enter a department name' : depts.some(x => norm(x) === norm(d)) ? 'This department already exists' : ''; if (err) { setErr('dName', err); $('dName').focus(); return }
+  depts.push(d); deptsChanged($('edit').open ? d : ''); $('dName').focus({preventScroll: true}); toast(`Added department ${d}`) });
 
 /* ---------- รูปภาพ ---------- */
 const loadImg = src => new Promise((ok, no) => { const m = new Image; m.onload = () => ok(m); m.onerror = no; m.src = src });
 const shrink = (src, w, h, max) => { const s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c };
 const setPhoto = c => { photoRef = ''; photo = c.toDataURL('image/jpeg', .8); showPhoto(); draft.save() };
 const fileImg = async f => { const u = URL.createObjectURL(f); try { return await loadImg(u) } finally { setTimeout(() => URL.revokeObjectURL(u), 5000) } };
-$('fShoot').onchange = $('fPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const m = await fileImg(f); setPhoto(shrink(m, m.naturalWidth, m.naturalHeight, 1000)) } catch { toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG') } };
+$('fShoot').onchange = $('fPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const m = await fileImg(f); setPhoto(shrink(m, m.naturalWidth, m.naturalHeight, 1000)) } catch { toast('Cannot open this image. Try a JPG or PNG file.') } };
 $('pick').onclick = () => $('fPick').click();
 $('unpic').onclick = () => { photo = photoRef = ''; showPhoto(); draft.save() };
-$('shoot').onclick = () => { draft.save(); matchMedia('(pointer:coarse)').matches ? $('fShoot').click() : openCam('photo', 'ถ่ายรูปอุปกรณ์') };
+$('shoot').onclick = () => { draft.save(); matchMedia('(pointer:coarse)').matches ? $('fShoot').click() : openCam('photo', 'Take a device photo') };
 
 /* ---------- กล้องและบาร์โค้ด ---------- */
 let stream = null, run = 0, onCode = null, det = null, torchOn = false;
@@ -560,16 +567,16 @@ $('cam').addEventListener('close', stopCam);
 async function openCam(mode, title, cb) {
   stopCam(); const my = run; onCode = cb; const say = t => $('camMsg').textContent = t;
   $('cT').textContent = title; $('cam').className = mode === 'photo' ? 'photoMode' : ''; $('snap').hidden = mode !== 'photo'; $('fromPic').hidden = mode === 'photo'; $('torch').hidden = true; torchOn = false; $('box').className = 'box';
-  say('กำลังเปิดกล้อง'); $('cam').showModal();
+  say('Opening camera'); $('cam').showModal();
   let s; try { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}}) } catch {
-    if (my === run) { say(mode === 'photo' ? 'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือปิดแล้วใช้ “เลือกรูป”' : 'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือกด “อ่านจากรูปถ่าย”'); $('snap').hidden = true } return }
+    if (my === run) { say(mode === 'photo' ? 'Cannot open the camera. Allow camera access, or close this and use “Choose photo”.' : 'Cannot open the camera. Allow camera access, or use “Read from photo”.'); $('snap').hidden = true } return }
   if (my !== run) { s.getTracks().forEach(t => t.stop()); return }
   stream = s; const v = $('vid'); v.srcObject = s; try { await v.play() } catch {}
   const tr = s.getVideoTracks()[0]; $('torch').hidden = !tr.getCapabilities?.().torch;
-  if (mode === 'photo') { say('จัดเครื่องให้อยู่กลางภาพ'); return }
-  say('กำลังเตรียมตัวอ่านบาร์โค้ด'); let d; try { d = await detector() } catch { say('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); return }
+  if (mode === 'photo') { say('Center the device in the picture'); return }
+  say('Preparing the barcode reader'); let d; try { d = await detector() } catch { say('Cannot load the barcode reader. Check your internet connection and try again.'); return }
   if (my !== run) return;
-  say('วางบาร์โค้ดให้อยู่ในกรอบ ระยะประมาณ 10 ถึง 20 ซม.');
+  say('Hold the barcode inside the frame, about 10 to 20 cm away.');
   const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); let last = '';
   while (my === run) {
     if (v.videoWidth) { /* ตัดเฉพาะส่วนที่อยู่ในกรอบบนจอ */
@@ -583,19 +590,19 @@ async function openCam(mode, title, cb) {
     await new Promise(r => setTimeout(r, 90));
   }
 }
-function gotCode(code) { run++; const my = run; beep(); $('box').className = 'box ok'; $('camMsg').textContent = 'อ่านได้ ' + code; setTimeout(() => { if (my === run) { const cb = onCode; $('cam').close(); cb?.(code) } }, 550) }
+function gotCode(code) { run++; const my = run; beep(); $('box').className = 'box ok'; $('camMsg').textContent = 'Scanned ' + code; setTimeout(() => { if (my === run) { const cb = onCode; $('cam').close(); cb?.(code) } }, 550) }
 $('torch').onclick = async () => { torchOn = !torchOn; try { await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch: torchOn}]}) } catch {} };
 $('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; setPhoto(shrink(v, v.videoWidth, v.videoHeight, 1000)); $('cam').close() };
 $('fromPic').onclick = () => $('fCode').click();
-$('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('กำลังอ่านรูป');
-  try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('ไม่พบบาร์โค้ดในรูป ลองถ่ายใกล้ขึ้นให้ภาพคมชัด') } catch { say('อ่านรูปนี้ไม่ได้ ลองใหม่อีกครั้ง') } };
-document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', ({sn: 'สแกนเลขเครื่อง SN', asset: 'สแกนเลขสินทรัพย์', imei: 'สแกนเลข IMEI', monSn: 'สแกน SN หน้าจอ', monAsset: 'สแกนเลขสินทรัพย์หน้าจอ'})[k], code => { $(k).value = code; k === 'imei' ? badImei() : dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
+$('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('Reading photo');
+  try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('No barcode found. Take a closer, sharper photo.') } catch { say('Cannot read this photo. Try again.') } };
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { const k = b.dataset.scan; draft.save(); openCam('scan', ({sn: 'Scan serial number', asset: 'Scan asset number', imei: 'Scan IMEI', monSn: 'Scan monitor SN', monAsset: 'Scan monitor asset number'})[k], code => { $(k).value = code; k === 'imei' ? badImei() : dup(k); draft.save(); const f = $(k).closest('.f'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit') }) });
 
 /* ---------- นำเข้า / ส่งออก ---------- */
 async function saveFile(name, text, type) {
   const d = window.claude?.use ? await window.claude.use('downloads') : null;
-  if (d) { try { await d.save({filename: name, data: new Blob([text], {type})}) } catch { toast('ยังไม่ได้บันทึกไฟล์') } return }
-  if (window.claude?.use) return toast('หน้านี้ดาวน์โหลดไฟล์ไม่ได้');
+  if (d) { try { await d.save({filename: name, data: new Blob([text], {type})}) } catch { toast('The file was not saved') } return }
+  if (window.claude?.use) return toast('Downloads are not available on this page');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 const stamp = () => { const d = new Date, p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` };
@@ -603,7 +610,7 @@ const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v
 /* เลขล้วนยาวๆ ให้ Excel เก็บเป็นข้อความ ไม่กลายเป็น 3.5E+14 หรือตัดเลข 0 ข้างหน้า */
 const codeCell = v => /^\d+(E\d+)?$/i.test(v) ? `"=""${v}"""` : cell(v);
 $('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => (CODES.includes(k) ? codeCell : cell)(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
-$('xJson').onclick = async () => { $('menu').open = false; if (cloud) { toast('กำลังเตรียมรูป'); await loadPhotos(items) } saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
+$('xJson').onclick = async () => { $('menu').open = false; if (cloud) { toast('Preparing photos'); await loadPhotos(items) } saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
 $('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
 const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
   for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
@@ -611,27 +618,27 @@ const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.
 $('fImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !allowed()) return;
   try { const buf = await f.arrayBuffer(); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(buf) } catch { s = new TextDecoder('windows-874').decode(buf) }
     s = s.replace(/^\ufeff/, ''); let rows;
-    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; mergeConf(j) } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), k].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(s); rows = Array.isArray(j) ? j : j.items; mergeConf(j) } else { const [head, ...b] = parseCsv(s), ix = FIELDS.map(([k, n]) => [k, head.findIndex(h => [norm(n), norm(k), norm(TH_FIELDS[k] || n)].includes(norm(h)))]); if (ix.find(x => x[0] === 'sn')[1] < 0) throw 0; rows = b.map(r => Object.fromEntries(ix.map(([k, j]) => [k, j < 0 ? undefined : (r[j] || '').replace(/^="(.*)"$/, '$1').replace(/^'(?=[=+\-@])/, '')]))) }
     await importRows(rows);
-  } catch { toast('อ่านไฟล์ไม่ได้ ใช้ไฟล์ที่ส่งออกจากแอพนี้เป็นแม่แบบ') } };
+  } catch { toast('Cannot read this file. Use a file exported from this app as a template.') } };
 async function importRows(rows) {
     let n = 0, skip = 0, noImei = 0; const put = [];
     for (const x of rows) { const v = Object.fromEntries(FIELDS.map(([k]) => [k, String(x?.[k] ?? '').trim().slice(0, 500)])); if (!v.sn || !v.model) { skip++; continue }
       const old = items.find(i => norm(i.sn) === norm(v.sn)), other = ['sn','asset','monSn','monAsset'].some(k => clash(k, v[k], old)) || (v.monSn && norm(v.monSn) === norm(v.sn)); v.tel = cleanTel(v.tel); if (other) { skip++; continue }
       if (old) for (const [k] of FIELDS) if (x[k] === undefined) v[k] = old[k] || ''; /* ไฟล์ไม่มีคอลัมน์นี้ ให้คงค่าเดิม */
       if (v.imei) { const c = cleanImei(v.imei); if (imeiOk(c) && !items.some(i => i !== old && i.imei === c)) v.imei = c; else { v.imei = old?.imei || ''; noImei++ } }
-      v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; if (!STATUS[v.status]) v.status = 'ใช้งาน';
+      v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; enStatus(v); if (!STATUS[v.status]) v.status = 'In use';
       const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', ...(cloud ? {rev: old?.rev || 0, photoId: x.photo ? '' : old?.photoId || ''} : {}), t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
       items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes(); adoptDepts() }
-    draw(); await persist(() => store.put(put), `นำเข้า ${n} เครื่อง` + (skip ? ` ข้าม ${skip} แถวที่ไม่มีรุ่น/SN หรือเลขซ้ำ` : '') + (noImei ? ` ไม่ได้นำเข้า IMEI ที่ผิดหรือซ้ำ ${noImei} เลข` : ''));
+    draw(); await persist(() => store.put(put), `Imported ${dev(n)}.` + (skip ? ` Skipped ${skip} rows with no model/SN or with duplicate numbers.` : '') + (noImei ? ` Left out ${noImei} invalid or duplicate IMEIs.` : ''));
 }
 const mergeConf = j => { for (const t of cleanTypes(j.types)) if (!types.some(x => norm(x.name) === norm(t.name))) types.push(t); saveTypes(); if (j.depts) { depts = cleanDepts([...depts, ...cleanDepts(j.depts)]); saveDepts() } };
 /* ย้ายรายการที่เคยบันทึกไว้ในเบราว์เซอร์นี้ขึ้น Google Sheet ข้ามเครื่องที่มี SN อยู่แล้ว */
 const localRows = async () => (await store.all().catch(() => []) || []).filter(i => !i.demo);
 const showUp = async () => { $('up').hidden = !cloud || !(await localRows()).length };
-$('up').onclick = async () => { $('menu').open = false; if (!allowed()) return; const all = await localRows(), rows = all.filter(x => !clash('sn', x.sn)); if (!rows.length) return toast('ข้อมูลในเครื่องนี้อยู่ใน Google Sheet แล้ว');
-  const get = k => { try { return JSON.parse(pref.get(k)) } catch { return null } }; mergeConf({types: get('types'), depts: get('depts')}); toast(`กำลังอัปโหลด ${rows.length} เครื่อง`); await importRows(rows) };
-$('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('ล้างข้อมูลตัวอย่างแล้ว', 'เลิกทำ', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
+$('up').onclick = async () => { $('menu').open = false; if (!allowed()) return; const all = await localRows(), rows = all.filter(x => !clash('sn', x.sn)); if (!rows.length) return toast('Data on this device is already in Google Sheet');
+  const get = k => { try { return JSON.parse(pref.get(k)) } catch { return null } }; mergeConf({types: get('types'), depts: get('depts')}); toast(`Uploading ${dev(rows.length)}`); await importRows(rows) };
+$('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('Sample data cleared', 'Undo', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
 const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', tel: a[9] || '', monModel: a[10] || '', monSn: a[11] || '', monAsset: a[12] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
@@ -642,10 +649,10 @@ if (!cloud) items = demo; draw();
     await sync(); showUp(); const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
     setInterval(() => { if (!document.hidden) sync() }, 180000); let seen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 15000) { seen = Date.now(); sync() } }); return }
   const ok = await store.open();
-  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved; const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
-      const map = {'บัญชี':'CS','คลังสินค้า':'GR','ฝ่ายขาย':'BSB SALE','ไอที':'OS','บุคคล':'HR'}, fix = items.filter(i => i.demo && Object.hasOwn(map, i.dept)); fix.forEach(i => i.dept = map[i.dept]); if (fix.length) await store.put(fix); /* ข้อมูลตัวอย่างรุ่นเก่า */
+  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved.map(enStatus); const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
+      const map = {'บัญชี':'CS','คลังสินค้า':'GR','ฝ่ายขาย':'BSB SALE','ไอที':'OS','บุคคล':'HR'}, fix = items.filter(i => i.demo && (Object.hasOwn(map, i.dept) || /[ก-๙]/.test(i.owner + i.zone))); fix.forEach(i => { const d = demo.find(x => x.id === i.id); if (d) Object.assign(i, {owner: d.owner, zone: d.zone}); i.dept = map[i.dept] || i.dept }); if (fix.length) await store.put(fix); /* ข้อมูลตัวอย่างรุ่นเก่า */
       adoptTypes(); adoptDepts() } else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
-  else toast('เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล รายการจะหายเมื่อปิดหน้า');
+  else toast('This browser does not allow storage. Data will be lost when you close the page.');
   const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
 })();
 }
