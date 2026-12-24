@@ -70,23 +70,22 @@ h1{font-size:clamp(28px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700;fle
 .tools select,.seg{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px}
 .seg{display:flex;padding:3px;gap:2px}.seg button{border:0;background:none;border-radius:9px;padding:0 12px;min-height:36px}.seg [aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:600}
 .demo{color:var(--soft);font-size:14px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:1fr;gap:14px}
 .card{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:0;text-align:start;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0b4f8a26}
 .pic{position:relative;background:var(--tint);height:150px;display:grid;place-items:center;overflow:hidden;flex:none}.pic img{width:100%;height:100%;object-fit:cover}.pic svg{height:112px}
 .card:hover .pic::after{content:"";position:absolute;left:0;right:0;height:2px;background:#ff3b49;box-shadow:0 0 12px 2px #ff3b49;animation:beam 1.1s ease-in-out}
 @keyframes beam{from{top:0}to{top:100%}}
 .st{position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:#fff;color:#10131a}.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:6px;background:var(--c)}
-.body{padding:14px 16px 16px;display:grid;gap:3px;width:100%}.body strong{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.body small{font-size:14px;color:var(--soft)}
-.body .rm{color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.code{display:grid;grid-template-columns:70px 1fr;font-size:14px}.code span:first-child{color:var(--soft)}
+.body{padding:10px 14px 12px;display:grid;gap:0;align-content:start;width:100%;font-size:13px;line-height:1.5}.body strong{font-size:16px;line-height:1.4}.body small{font-size:13px;color:var(--soft);min-height:1.5em}.body strong,.body small,.code span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{display:grid;grid-template-columns:56px 1fr;align-items:baseline}.code span:first-child{color:var(--soft)}.code .mono{font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}td button{border:0;background:none;padding:0;font-weight:600;text-align:start;color:var(--blue)}
 .scroll{overflow-x:auto}
 .empty{text-align:center;padding:40px 0 60px}.empty svg{width:130px}.empty p{margin:8px 0 16px}
 .more{display:block;margin:22px auto}main{padding-bottom:110px}
 .dock{display:none}
 @media(max-width:760px){.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.dock .btn{min-height:50px;padding-inline:8px}.seg{display:none}.tools h2{flex-basis:100%}.tools select{flex:1 1 40%}.tools .btn{flex:1 1 40%;padding-inline:8px}
-.grid{gap:12px;grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.pic{width:104px;height:auto;min-height:128px}.pic svg{height:auto;width:84px}.card .st{position:static;justify-self:start;background:var(--tint);color:var(--ink);margin-top:4px}}
+.grid{gap:12px;grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.pic{width:104px;height:auto;min-height:128px}.pic svg{height:auto;width:84px}.card .st{top:6px;left:6px;right:auto;padding:1px 8px}}
 </style>
 <main class="wrap">
   <div class="tools"><h2 id="count" aria-live="polite"></h2>
@@ -125,7 +124,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;margi
 .foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}.foot .btn{flex:1 1 auto}
 .hero{height:min(300px,38dvh);background:var(--tint);display:grid;place-items:center;overflow:hidden}.hero img{width:100%;height:100%;object-fit:contain}.hero svg{height:76%}.hero.many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;place-items:initial}.hero.many>*{flex:0 0 100%;scroll-snap-align:center;height:100%;display:grid;grid-template:100%/100%;place-items:center}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 4px}.thumbs button{flex:none;width:64px;height:52px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--tint)}.thumbs [aria-current=true]{border-color:var(--blue)}.thumbs img,.thumbs svg{width:100%;height:100%;object-fit:cover;display:block}
-dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--soft);font-size:15px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}dl button{border:0;background:none;color:var(--blue);min-height:44px;font-weight:600}
+dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:176px 1fr auto;gap:10px;align-items:center;min-height:42px;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--soft);font-size:15px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}dl button{border:0;background:none;color:var(--blue);min-height:41px;padding-block:0;font-weight:600}
 #cam{background:#0a0d12;color:#fff}#cam .head{background:#0a0d12;border:0}#cam .btn{background:#ffffff1f;color:#fff;border:0}
 .eye{position:relative;height:min(56dvh,430px);background:#000;overflow:hidden;display:grid;place-items:center}.eye video{position:absolute;width:100%;height:100%;object-fit:cover}
 .box{position:relative;width:82%;height:44%;border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 999px #0007;transition:border-color .15s}.box::after{content:"";position:absolute;left:4%;right:4%;height:3px;background:#ff3b49;box-shadow:0 0 16px 3px #ff3b49;animation:beam 1.7s ease-in-out infinite alternate}
@@ -402,6 +401,8 @@ function draw(drop) {
   drawList();
 }
 const sub = v => v ? `<div style="color:var(--soft);font-size:14px">Monitor: ${esc(v)}</div>` : '';
+/* หนึ่งหัวข้อหนึ่งบรรทัด ข้อความยาวเกินจะตัดด้วย … ดูเต็มได้ในหน้ารายละเอียด */
+const row = (n, v, mono) => v ? `<span class="code"><span>${n}</span><span${mono ? ' class="mono"' : ''} title="${esc(v)}">${esc(v)}</span></span>` : '';
 function drawList() { drawRows(); if (view !== 'table' || innerWidth <= 760) loadPhotos(matches().slice(0, shown)) }
 function drawRows() {
   const m = matches(), page = m.slice(0, shown), q = $('q').value.trim();
@@ -409,8 +410,8 @@ function drawRows() {
   $('view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const table = view === 'table' && innerWidth > 760;
   $('list').innerHTML = !m.length ? `<div class="empty">${icon('box')}<p>${items.length ? (q ? `No match for “${esc(q)}”` : 'No devices match these filters') : locked ? 'Enter the code to view data' : loading ? 'Loading data' : 'No devices on the shelf yet'}</p>${locked ? '<button class="btn main" data-gate>Enter code</button>' : ''}<button class="btn main adm" data-new="${esc(q)}">${q ? 'Add a device with this SN' : 'Add device'}</button></div>`
-   : (table ? `<div class="scroll"><table><thead><tr><th>Model<th>Type<th>Serial number<th>Asset number<th>IMEI / Phone<th>Zone / Department<th>Owner<th>Status<th>Remark<th>Last updated</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}<td>${when(i.t)}</tr>`).join('')}</tbody></table></div>`
-   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong>${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small><span class="code"><span>SN</span><span class="mono">${esc(i.sn)}</span></span><span class="code"><span>Asset</span><span class="mono">${esc(i.asset || '-')}</span></span>${i.imei ? `<span class="code"><span>IMEI</span><span class="mono">${esc(i.imei)}</span></span>` : ''}${i.tel ? `<span class="code"><span>Phone</span><span class="mono">${esc(i.tel)}</span></span>` : ''}${i.monModel || i.monSn ? `<span class="code"><span>Monitor</span><span>${esc(i.monModel)}${i.monSn ? `<span class="mono" style="display:block">${esc(i.monSn)}</span>` : ''}</span></span>` : ''}<small>Owner: ${esc(i.owner || 'Not set')}</small><small>Updated: ${when(i.t)}</small>${i.note ? `<small class="rm">Remark: ${esc(i.note)}</small>` : ''}<span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></span></button>`).join('')}</div>`)
+   : (table ? `<div class="scroll"><table><thead><tr><th>Model<th>Type<th>Serial number<th>Asset number<th>IMEI / Phone<th>Zone / Department<th>Owner<th>Status<th>Remark</tr></thead><tbody>${page.map(i => `<tr data-id="${esc(i.id)}"><td><button>${esc(i.model)}</button>${sub(i.monModel)}<td>${esc(i.type)}<td class="mono">${esc(i.sn)}${sub(i.monSn)}<td class="mono">${esc(i.asset || '-')}${sub(i.monAsset)}<td class="mono">${esc([i.imei, i.tel].filter(Boolean).join(' / ') || '-')}<td>${esc([i.zone, i.dept].filter(Boolean).join(' / ') || '-')}<td>${esc(i.owner || '-')}<td>${esc(i.status)}<td style="min-width:140px;max-width:260px;overflow-wrap:anywhere">${esc(i.note || '-')}</tr>`).join('')}</tbody></table></div>`
+   : `<div class="grid">${page.map(i => `<button class="card" data-id="${esc(i.id)}"><span class="pic">${pic(i)}</span><span class="body"><strong title="${esc(i.model)}">${esc(i.model)}</strong><small>${esc([i.type, i.dept, i.zone].filter(Boolean).join(', '))}</small>${row('SN', i.sn, 1)}${row('Asset', i.asset || '-', 1)}${row('IMEI', i.imei, 1)}${row('Phone', i.tel, 1)}${row('Monitor', [i.monModel, i.monSn].filter(Boolean).join(', '))}${row('Owner', i.owner || '-')}${row('Remark', i.note)}</span><span class="st" style="--c:${STATUS[i.status] || '#888'}">${esc(i.status)}</span></button>`).join('')}</div>`)
    + (m.length > shown ? `<button class="btn more" id="more">Show ${Math.min(60, m.length - shown)} more</button>` : '');
 }
 $('shelf').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; fType = fType === t ? '' : t; shown = 60; draw(); [...$('shelf').children].find(x => x.dataset.t === t)?.focus({preventScroll:true}) };
