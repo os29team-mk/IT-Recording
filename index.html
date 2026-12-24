@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IT Asset Shelf</title>
-<meta name="claude:search" content="IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages departments and equipment types with a gallery of IT icons with type, model, serial number, asset number, IMEI, remark, zone, department, owner and photo, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
+<meta name="claude:search" content="IT asset register for an office. Anyone can search and view; a signed-in admin adds, edits and deletes equipment and manages departments and equipment types with a gallery of IT icons with type, model, serial number, asset number, IMEI, remark, zone, department, owner and several photos, and scan barcodes with the camera. A blue illustrated shelf of devices shows the count of each type above a clean grid of cards. Also known as IT inventory or equipment tracker.">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Cpath d='M8 9v14M12 9v14M17 9v14M20 9v14M24 9v14' stroke='white' stroke-width='2'/%3E%3Cpath d='M4 16h24' stroke='%23ff4d5a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -117,9 +117,14 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;margi
 .mv{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--tint);border-radius:12px;padding:12px}.mv p{margin:0;flex:1 1 100%}.mv select{flex:1 1 130px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px}
 .part{display:contents}.part h3{display:none}.form.pc .part{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr));gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:0 14px 14px;overflow:hidden}
 .form.pc h3{display:flex;align-items:center;gap:10px;grid-column:1/-1;margin:0 -14px;padding:8px 14px;background:var(--tint);font-size:16px}.part h3 svg{height:30px;display:block}
-.photo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:14px}.photo img{width:120px;height:96px;object-fit:cover;border-radius:10px}.photo svg{height:80px}.photo div{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 220px}
+.photo{background:var(--tint);border-radius:16px;padding:14px;display:grid;gap:12px}.photo p{margin:0;font-weight:600;font-size:15px}.photo p span{font-weight:400;color:var(--soft)}.photo .act{display:flex;flex-wrap:wrap;gap:8px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.shots>div{position:relative;height:96px;border-radius:12px;overflow:hidden;background:var(--panel)}.shots img,.shots svg{width:100%;height:100%;display:block;object-fit:cover}.shots svg{object-fit:contain;padding:10px;background:light-dark(#d3e4f3,#2c4a68)}
+.shots .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}.shots .x span{width:28px;height:28px;border-radius:99px;background:#10131ad9;color:#fff;display:grid;place-items:center;font-size:18px;line-height:1}
+.shots .cv{position:absolute;left:6px;bottom:6px;border:0;border-radius:99px;font-size:13px;font-weight:600;padding:3px 10px;background:#fff;color:#0b4f8a}.shots .cv[disabled]{background:#ffcf4a;color:#10131a;cursor:default}
+.num{position:absolute;left:8px;bottom:8px;background:#10131ad9;color:#fff;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px}
 .foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}.foot .btn{flex:1 1 auto}
-.hero{height:min(300px,38dvh);background:var(--tint);display:grid;place-items:center;overflow:hidden}.hero img{width:100%;height:100%;object-fit:contain}.hero svg{height:76%}
+.hero{height:min(300px,38dvh);background:var(--tint);display:grid;place-items:center;overflow:hidden}.hero img{width:100%;height:100%;object-fit:contain}.hero svg{height:76%}.hero.many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;place-items:initial}.hero.many>*{flex:0 0 100%;scroll-snap-align:center;height:100%;display:grid;grid-template:100%/100%;place-items:center}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 4px}.thumbs button{flex:none;width:64px;height:52px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--tint)}.thumbs [aria-current=true]{border-color:var(--blue)}.thumbs img,.thumbs svg{width:100%;height:100%;object-fit:cover;display:block}
 dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--soft);font-size:15px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}dl button{border:0;background:none;color:var(--blue);min-height:44px;font-weight:600}
 #cam{background:#0a0d12;color:#fff}#cam .head{background:#0a0d12;border:0}#cam .btn{background:#ffffff1f;color:#fff;border:0}
 .eye{position:relative;height:min(56dvh,430px);background:#000;overflow:hidden;display:grid;place-items:center}.eye video{position:absolute;width:100%;height:100%;object-fit:cover}
@@ -150,7 +155,7 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
     <label class="f">Owner<input id="owner" list="owners" autocomplete="off" maxlength="80"></label>
     <label class="f">Status<select id="status"></select></label>
     <label class="f wide">Remark<textarea id="note" maxlength="500" placeholder="e.g. scratched screen, repair date, accessories"></textarea></label>
-    <div class="wide photo"><span id="prev"></span><div><button type="button" class="btn" id="shoot">Take photo</button><button type="button" class="btn" id="pick">Choose photo</button><button type="button" class="btn danger" id="unpic">Remove photo</button></div></div>
+    <div class="wide photo"><p>Photos <span id="shotN"></span></p><div class="shots" id="prev"></div><div class="act"><button type="button" class="btn" id="shoot">Take photo</button><button type="button" class="btn" id="pick">Choose photos</button></div></div>
   </div>
   <div class="foot"><button type="button" class="btn" id="saveNext">Save and add another</button><button class="btn main">Save</button></div>
 </form><datalist id="models"></datalist><datalist id="monModels"></datalist><datalist id="zones"></datalist><datalist id="owners"></datalist></dialog>
@@ -163,7 +168,7 @@ dl{margin:0;padding:6px 20px 14px}dl div{display:grid;grid-template-columns:130p
 <dialog id="cam" aria-labelledby="cT"><div class="head"><h2 id="cT"></h2><button class="btn" id="torch" hidden>Flashlight</button><button class="btn" data-close>Close</button></div>
   <div class="eye"><video id="vid" playsinline muted></video><div class="box" id="box"></div></div>
   <p class="msg" id="camMsg" aria-live="polite"></p><div class="foot" style="background:none;border:0"><button class="btn" id="snap">Capture</button><button class="btn" id="fromPic">Read from photo</button></div></dialog>
-<input type="file" id="fShoot" accept="image/*" capture="environment" hidden><input type="file" id="fPick" accept="image/*" hidden><input type="file" id="fCode" accept="image/*" hidden><input type="file" id="fImp" accept=".json,.csv" hidden>
+<input type="file" id="fShoot" accept="image/*" capture="environment" hidden><input type="file" id="fPick" accept="image/*" multiple hidden><input type="file" id="fCode" accept="image/*" hidden><input type="file" id="fImp" accept=".json,.csv" hidden>
 <div id="toast" popover="manual" role="status"></div>
 
 <script>
@@ -270,11 +275,19 @@ let depts = [...DEPTS]; try { const d = cloud ? null : JSON.parse(pref.get('dept
 const saveDepts = () => cloud ? pushConf() : pref.set('depts', JSON.stringify(depts));
 /* แผนกที่อุปกรณ์เดิมหรือไฟล์นำเข้าใช้อยู่ แต่ยังไม่มีในรายการ ให้เพิ่มไว้ ไม่ให้ข้อมูลหาย */
 const adoptDepts = () => { let n = 0; for (const i of items) if (i.dept) { const d = depts.find(x => norm(x) === norm(i.dept)); if (d) i.dept = d; else { depts.push(i.dept); n++ } } if (n) saveDepts() };
-let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, photo = '', photoRef = '', curRev = 0;
+let items = [], fType = '', view = pref.get('view') || 'card', shown = 60, cur = null, shots = [], curRev = 0;
 const sorted = () => [...items].sort((a, b) => b.t - a.t);
 const uniq = k => [...new Set(items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
 const allTypes = () => types.map(t => t.name);
-const pic = i => i.photo ? `<img src="${esc(i.photo)}" alt="">` : art(i.type);
+/* photos = [{id: รหัสไฟล์ใน Drive หรือ '', src: รูป หรือ '' ถ้ายังไม่โหลด}] รูปแรกคือรูปปก */
+const MAX_SHOTS = 6;
+const imgOk = x => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(x);
+const photosOf = x => (Array.isArray(x?.photos) ? x.photos.map(p => p?.src) : [x?.photo]).filter(imgOk).slice(0, MAX_SHOTS).map(src => ({id: '', src}));
+const oldPhoto = i => { if (!Array.isArray(i.photos)) i.photos = photosOf(i); delete i.photo; return i }; /* ข้อมูลรุ่นที่มีรูปเดียว */
+const shotImg = (p, type) => p?.src ? `<img src="${esc(p.src)}" alt="">` : art(type);
+const pic = i => shotImg(i.photos?.[0], i.type) + (i.photos?.length > 1 ? `<span class="num">${i.photos.length} photos</span>` : '');
+const heroHtml = i => (i.photos || []).length < 2 ? shotImg(i.photos?.[0], i.type) : i.photos.map(p => `<div>${shotImg(p, i.type)}</div>`).join('');
+const thumbHtml = i => (i.photos || []).length < 2 ? '' : i.photos.map((p, n) => `<button data-shot="${n}" aria-current="${!n}" aria-label="Photo ${n + 1} of ${i.photos.length}">${shotImg(p, i.type)}</button>`).join('');
 
 let tm; const toastEl = $('toast');
 /* หน้าต่าง modal บล็อกการกดนอกตัวมัน จึงย้ายข้อความแจ้งเข้าไปไว้ในหน้าต่างบนสุด */
@@ -302,12 +315,15 @@ const cache = { db: null, /* สำเนาในเครื่อง ให�
   run(s, mode, fn) { if (!this.db) return Promise.resolve(); return new Promise(ok => { try { const t = this.db.transaction(s, mode), q = fn(t.objectStore(s)); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => ok() } catch { ok() } }) },
   get(s, k) { return this.run(s, 'readonly', o => o.get(k)) }, set(s, k, v) { return this.run(s, 'readwrite', o => o.put(v, k)) },
   async wipe() { await this.run('photos', 'readwrite', o => o.clear()); await this.run('kv', 'readwrite', o => o.clear()) } };
-const pack = i => ({...Object.fromEntries(FIELDS.map(([k]) => [k, i[k] || ''])), id: i.id, rev: i.rev || 0, t: i.t, photoId: i.photoId || '', ...(i.photoId ? {} : {photo: i.photo || ''})});
+let multi = !cloud; /* Apps Script รุ่นเก่าเก็บได้รูปเดียว */
+const pack = i => { const p = i.photos || [], o = {...Object.fromEntries(FIELDS.map(([k]) => [k, i[k] || ''])), id: i.id, rev: i.rev || 0, t: i.t};
+  if (multi) o.photos = p.map(x => x.id ? {id: x.id} : {src: x.src}); else if (p[0]?.id) o.photoId = p[0].id; else { o.photoId = ''; o.photo = p[0]?.src || '' } return o };
+const setIds = (o, ids) => { ids = String(ids || '').split(',').filter(Boolean); if (ids.length === (o.photos || []).length) o.photos.forEach((p, n) => { p.id = ids[n]; if (p.src) cache.set('photos', p.id, p.src) }) };
 if (cloud) {
   store.put = list => queue(async () => { let part = [], size = 0;
     const send = async () => { if (!part.length) return; const now = part; part = []; size = 0; const r = await api('save', {items: now.map(pack)});
-      for (const s of r.saved) { const o = now.find(x => x.id === s.id); o.rev = s.rev; if (o.photo && s.photoId) cache.set('photos', s.photoId, o.photo); o.photoId = s.photoId } };
-    for (const i of list) { const z = i.photoId ? 500 : 500 + (i.photo || '').length; if (part.length && (part.length >= 200 || size + z > 3e6)) await send(); part.push(i); size += z }
+      for (const s of r.saved) { const o = now.find(x => x.id === s.id); o.rev = s.rev; setIds(o, s.photoId) } };
+    for (const i of list) { const z = 500 + (i.photos || []).reduce((t, p) => t + (p.id ? 0 : p.src.length), 0); if (part.length && (part.length >= 200 || size + z > 3e6)) await send(); part.push(i); size += z }
     await send() });
   store.del = ids => queue(() => api('save', {del: ids}));
 }
@@ -317,7 +333,7 @@ const pushConf = () => { if (!admin || confWait) return; confWait = 1; persist((
 async function sync(manual) {
   if (!cloud || syncing || pending || $('tm').open || $('dm').open) return;
   syncing = true; const w = wrote;
-  try { const r = await api('load', {digest}); loading = locked = false;
+  try { const r = await api('load', {digest}); multi = !!r.multi; loading = locked = false;
     if (w === wrote && !pending && !$('tm').open && !$('dm').open && !r.same) { apply(r); digest = r.digest; cache.set('kv', 'data', {items: r.items, types: r.types, depts: r.depts}) } else drawList();
     if (manual) toast('Data is up to date');
   } catch (e) { loading = false;
@@ -326,17 +342,22 @@ async function sync(manual) {
 }
 function apply(r) { /* อัปเดตในตัวเดิม เพื่อให้ปุ่มเลิกทำและหน้าต่างที่เปิดอยู่ยังใช้ได้ */
   const was = new Map(items.map(i => [i.id, i]));
-  items = r.items.map(n => { const o = was.get(n.id) || {}, photo = o.photoId === n.photoId ? o.photo || '' : ''; return enStatus(Object.assign(o, n, {photo})) });
+  items = r.items.map(n => { const o = was.get(n.id) || {}, had = o.photos || [], photos = String(n.photoId || '').split(',').filter(Boolean).map(id => ({id, src: had.find(p => p.id === id)?.src || ''})); return enStatus(Object.assign(o, n, {photos})) });
   types = cleanTypes(r.types); if (!types.length) types = cleanTypes(TYPES.map(([name, icon]) => ({name, icon}))); depts = r.depts ? cleanDepts(r.depts) : [...DEPTS];
   confWait = 1; adoptTypes(); adoptDepts(); confWait = 0; draw();
 }
 const tried = new Set(); let photoQ = Promise.resolve();
-const patchPic = i => { document.querySelectorAll('.card').forEach(c => { if (c.dataset.id === i.id) c.querySelector('.pic').innerHTML = pic(i) }); if ($('info').open && $('info').dataset.id === i.id) $('info').querySelector('.hero').innerHTML = pic(i); if ($('edit').open && photoRef && photoRef === i.photoId) { photo = i.photo; showPhoto() } };
-const loadPhotos = list => { if (!cloud) return Promise.resolve(); const want = list.filter(i => i.photoId && !i.photo && !tried.has(i.photoId)); want.forEach(i => tried.add(i.photoId));
+const patchPic = i => { document.querySelectorAll('.card').forEach(c => { if (c.dataset.id === i.id) c.querySelector('.pic').innerHTML = pic(i) });
+  if ($('info').open && $('info').dataset.id === i.id) { const h = $('info').querySelector('.hero'), x = h.scrollLeft, at = $('info').querySelector('.thumbs [aria-current=true]')?.dataset.shot; h.innerHTML = heroHtml(i); h.scrollLeft = x; $('info').querySelector('.thumbs').innerHTML = thumbHtml(i); if (at) markShot(+at) }
+  if ($('edit').open) { let hit = 0; for (const p of shots) if (p.id && !p.src) { const f = i.photos.find(q => q.id === p.id); if (f?.src) { p.src = f.src; hit = 1 } } if (hit) showPhoto() } };
+/* การ์ดโหลดเฉพาะรูปปก ส่วนหน้ารายละเอียดและฟอร์มโหลดครบทุกรูป */
+const loadPhotos = (list, all) => { if (!cloud) return Promise.resolve();
+  const want = list.flatMap(i => (all ? i.photos : i.photos.slice(0, 1)).filter(p => p.id && !p.src && !tried.has(p.id)).map(p => ({i, id: p.id}))); want.forEach(w => tried.add(w.id));
   if (!want.length) return photoQ;
+  const put = (w, src) => { const p = w.i.photos.find(q => q.id === w.id); if (p) { p.src = src; patchPic(w.i) } };
   return photoQ = photoQ.then(async () => { const need = [];
-    for (const i of want) { const p = await cache.get('photos', i.photoId); if (p) { i.photo = p; patchPic(i) } else need.push(i) }
-    while (need.length) { const part = need.splice(0, 5); try { const r = await api('photos', {ids: part.map(i => i.photoId)}); for (const i of part) { const p = r.photos[i.photoId]; if (/^data:image\/(jpeg|png|webp);base64,/.test(p)) { i.photo = p; cache.set('photos', i.photoId, p); patchPic(i) } } } catch { part.concat(need).forEach(i => tried.delete(i.photoId)); return } } }) };
+    for (const w of want) { const c = await cache.get('photos', w.id); if (c) put(w, c); else need.push(w) }
+    while (need.length) { const part = need.splice(0, 5); try { const r = await api('photos', {ids: part.map(w => w.id)}); for (const w of part) { const src = r.photos[w.id]; if (imgOk(src)) { cache.set('photos', w.id, src); put(w, src) } } } catch { part.concat(need).forEach(w => tried.delete(w.id)); return } } }) };
 
 /* ---------- สิทธิ์แอดมิน ---------- */
 let admin = false, fails = 0, until = 0;
@@ -409,14 +430,17 @@ $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); i
 $('scanFind').onclick = $('scanDock').onclick = () => openCam('scan', 'Scan to find', code => { fType = ''; $('fDept').value = $('fStat').value = ''; if (lookup(code)) return; $('q').value = code; draw(); scrollTo({top: $('list').offsetTop - 200, behavior: 'smooth'}) });
 
 /* ---------- รายละเอียด ---------- */
+const markShot = n => $('info').querySelectorAll('.thumbs button').forEach((b, k) => b.setAttribute('aria-current', k === n));
 function openInfo(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>Close</button></div><div class="hero">${pic(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (!OPTIONAL.includes(k) || i[k])).map(([k, n]) => `<div><dt>${n}${(k === 'sn' || k === 'asset') && (i.monSn || i.monAsset || i.monModel) ? ' (CPU)' : ''}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">Copy</button>` : ''}</div>`).join('')}<div><dt>Last updated</dt><dd>${new Date(i.t).toLocaleDateString('en-GB', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>Delete</button><button class="btn main" data-edit>Edit</button></div>`;
+  $('info').innerHTML = `<div class="head"><h2 id="iT">${esc(i.model)}</h2><button class="btn" data-close>Close</button></div><div class="hero${i.photos?.length > 1 ? ' many' : ''}" tabindex="${i.photos?.length > 1 ? 0 : -1}">${heroHtml(i)}</div><div class="thumbs">${thumbHtml(i)}</div><dl>${FIELDS.filter(([k]) => k !== 'model' && (!OPTIONAL.includes(k) || i[k])).map(([k, n]) => `<div><dt>${n}${(k === 'sn' || k === 'asset') && (i.monSn || i.monAsset || i.monModel) ? ' (CPU)' : ''}</dt><dd class="${CODES.includes(k) ? 'mono' : ''}">${esc((k === 'type' && FULL[i.type]) || i[k] || '-')}</dd>${CODES.includes(k) && i[k] ? `<button data-copy="${esc(i[k])}">Copy</button>` : ''}</div>`).join('')}<div><dt>Last updated</dt><dd>${new Date(i.t).toLocaleDateString('en-GB', {dateStyle: 'long'})}</dd></div></dl><div class="foot adm"><button class="btn danger" data-del>Delete</button><button class="btn main" data-edit>Edit</button></div>`;
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.shot) { const h = $('info').querySelector('.hero'); h.scrollTo({left: h.clientWidth * b.dataset.shot, behavior: 'smooth'}); return }
     if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied') } catch { toast('Copying is not available in this browser') } }
     if ('edit' in b.dataset) { $('info').close(); openEdit(i) }
     if ('del' in b.dataset && allowed()) { $('info').close(); items = items.filter(x => x !== i); draw(); if (await persist(() => store.del([i.id]))) toast(`Deleted ${i.model}`, 'Undo', () => { items.push(i); draw(i.type); persist(() => store.put([i])) }) } };
-  $('info').dataset.id = i.id; if (!$('info').open) $('info').showModal(); loadPhotos([i]);
+  $('info').dataset.id = i.id; if (!$('info').open) $('info').showModal(); loadPhotos([i], true);
+  const h = $('info').querySelector('.hero'); h.onscroll = () => markShot(Math.round(h.scrollLeft / h.clientWidth));
   $('info').scrollTop = 0;
 }
 
@@ -431,9 +455,10 @@ const syncType = () => {
   const x = types.find(t => t.name === formType())?.extra, pc = x === 'pc' || ['monModel','monSn','monAsset'].some(k => $(k).value), tel = x === 'tel' || !!$('tel').value || !!$('imei').value;
   $('cpu').parentElement.classList.toggle('pc', pc); $('mon').hidden = !pc; $('telF').hidden = $('imeiF').hidden = !tel;
   showPhoto() };
-const showPhoto = () => { $('prev').innerHTML = pic({photo, type: formType()}); $('unpic').hidden = !photo && !photoRef };
+const showPhoto = () => { const t = formType(); $('shotN').textContent = shots.length ? `(${shots.length} of ${multi ? MAX_SHOTS : 1})` : '';
+  $('prev').innerHTML = shots.length ? shots.map((p, n) => `<div>${shotImg(p, t)}<button type="button" class="x" data-rm="${n}" aria-label="Remove photo ${n + 1}"><span>&times;</span></button>${shots.length > 1 ? `<button type="button" class="cv" data-cv="${n}" ${n ? '' : 'disabled'}>${n ? 'Set cover' : 'Cover'}</button>` : ''}</div>`).join('') : `<div>${art(t)}</div>` };
 const draft = {
-  save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), photo, photoRef})) } catch {} },
+  save() { try { sessionStorage.setItem('it-draft', JSON.stringify({id: cur?.id || null, ...read(), shots})) } catch {} },
   clear() { try { sessionStorage.removeItem('it-draft') } catch {} },
   load() { try { return JSON.parse(sessionStorage.getItem('it-draft')) } catch { return null } } };
 const read = () => ({type: formType(), ...Object.fromEntries(TEXT.map(k => [k, $(k).value.trim()]))});
@@ -442,7 +467,7 @@ const drawTypes = sel => { if (!allTypes().includes(sel)) sel = types[0].name;
 const drawDepts = sel => { $('dept').innerHTML = '<option value="">Select department</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); $('dept').value = depts.includes(sel) ? sel : '' };
 function openEdit(item, pre = {}) {
   if (!allowed()) return;
-  cur = item; const v = {type: fType || types[0].name, status: 'In use', ...item, ...pre}; photo = v.photo || ''; photoRef = pre.photoRef ?? (item?.photoId || ''); curRev = item?.rev || 0;
+  cur = item; const v = {type: fType || types[0].name, status: 'In use', ...item, ...pre}; shots = (pre.shots || item?.photos || []).map(p => ({id: p.id || '', src: p.src || ''})); if (item) loadPhotos([item], true); curRev = item?.rev || 0;
   $('eT').textContent = item ? 'Edit device' : 'Add device'; $('saveNext').hidden = !!item;
   drawTypes(v.type); drawDepts(v.dept);
   TEXT.forEach(k => $(k).value = v[k] || '');
@@ -467,7 +492,7 @@ async function save(again) {
   const bad = [!v.model && 'model', dup('sn') && 'sn', dup('asset') && 'asset', dup('monSn') && 'monSn', dup('monAsset') && 'monAsset', imeiBad && 'imei', telBad && 'tel'].filter(Boolean);
   if (!v.sn) { setErr('sn', 'Enter or scan the serial number'); bad.push('sn') }
   if (bad.length) { $(bad[0]).focus(); return }
-  const it = {id: cur?.id || uid(), ...v, photo, t: Date.now(), ...(cloud ? {photoId: photoRef, rev: curRev} : {})}, btns = $('form').querySelectorAll('.foot .btn, [data-close]');
+  const it = {id: cur?.id || uid(), ...v, photos: shots.map(p => ({...p})), t: Date.now(), ...(cloud ? {rev: curRev} : {})}, btns = $('form').querySelectorAll('.foot .btn, [data-close]');
   /* บันทึกให้สำเร็จก่อนแล้วจึงปิดฟอร์ม ถ้าพลาด ข้อมูลที่กรอกยังอยู่ */
   btns.forEach(b => b.disabled = true); const label = again ? $('saveNext') : $('form').querySelector('.foot .main'), old = label.textContent; label.textContent = 'Saving';
   try { await store.put([it]) } catch (e) { toast(saveErr(e)); if (e.code === 'auth') openLogin('admin'); else if (cloud) { digest = ''; sync() } return } finally { btns.forEach(b => b.disabled = false); label.textContent = old }
@@ -541,11 +566,11 @@ $('dm').addEventListener('submit', e => { e.preventDefault(); if (!allowed()) re
 /* ---------- รูปภาพ ---------- */
 const loadImg = src => new Promise((ok, no) => { const m = new Image; m.onload = () => ok(m); m.onerror = no; m.src = src });
 const shrink = (src, w, h, max) => { const s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c };
-const setPhoto = c => { photoRef = ''; photo = c.toDataURL('image/jpeg', .8); showPhoto(); draft.save() };
+const addShot = c => { if (!multi && shots.length) { toast('Update the Apps Script code to store more than one photo'); return false } if (shots.length >= MAX_SHOTS) { toast(`Up to ${MAX_SHOTS} photos per device`); return false } shots.push({id: '', src: c.toDataURL('image/jpeg', .8)}); showPhoto(); draft.save(); return true };
 const fileImg = async f => { const u = URL.createObjectURL(f); try { return await loadImg(u) } finally { setTimeout(() => URL.revokeObjectURL(u), 5000) } };
-$('fShoot').onchange = $('fPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const m = await fileImg(f); setPhoto(shrink(m, m.naturalWidth, m.naturalHeight, 1000)) } catch { toast('Cannot open this image. Try a JPG or PNG file.') } };
+$('fShoot').onchange = $('fPick').onchange = async e => { const list = [...e.target.files]; e.target.value = ''; for (const f of list) { try { const m = await fileImg(f); if (!addShot(shrink(m, m.naturalWidth, m.naturalHeight, 1000))) return } catch { toast('Cannot open this image. Try a JPG or PNG file.') } } };
 $('pick').onclick = () => $('fPick').click();
-$('unpic').onclick = () => { photo = photoRef = ''; showPhoto(); draft.save() };
+$('prev').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rm) shots.splice(b.dataset.rm, 1); else shots.unshift(...shots.splice(b.dataset.cv, 1)); showPhoto(); draft.save() };
 $('shoot').onclick = () => { draft.save(); matchMedia('(pointer:coarse)').matches ? $('fShoot').click() : openCam('photo', 'Take a device photo') };
 
 /* ---------- กล้องและบาร์โค้ด ---------- */
@@ -569,7 +594,7 @@ async function openCam(mode, title, cb) {
   $('cT').textContent = title; $('cam').className = mode === 'photo' ? 'photoMode' : ''; $('snap').hidden = mode !== 'photo'; $('fromPic').hidden = mode === 'photo'; $('torch').hidden = true; torchOn = false; $('box').className = 'box';
   say('Opening camera'); $('cam').showModal();
   let s; try { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}}) } catch {
-    if (my === run) { say(mode === 'photo' ? 'Cannot open the camera. Allow camera access, or close this and use “Choose photo”.' : 'Cannot open the camera. Allow camera access, or use “Read from photo”.'); $('snap').hidden = true } return }
+    if (my === run) { say(mode === 'photo' ? 'Cannot open the camera. Allow camera access, or close this and use “Choose photos”.' : 'Cannot open the camera. Allow camera access, or use “Read from photo”.'); $('snap').hidden = true } return }
   if (my !== run) { s.getTracks().forEach(t => t.stop()); return }
   stream = s; const v = $('vid'); v.srcObject = s; try { await v.play() } catch {}
   const tr = s.getVideoTracks()[0]; $('torch').hidden = !tr.getCapabilities?.().torch;
@@ -592,7 +617,7 @@ async function openCam(mode, title, cb) {
 }
 function gotCode(code) { run++; const my = run; beep(); $('box').className = 'box ok'; $('camMsg').textContent = 'Scanned ' + code; setTimeout(() => { if (my === run) { const cb = onCode; $('cam').close(); cb?.(code) } }, 550) }
 $('torch').onclick = async () => { torchOn = !torchOn; try { await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch: torchOn}]}) } catch {} };
-$('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; setPhoto(shrink(v, v.videoWidth, v.videoHeight, 1000)); $('cam').close() };
+$('snap').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; addShot(shrink(v, v.videoWidth, v.videoHeight, 1000)); $('cam').close() };
 $('fromPic').onclick = () => $('fCode').click();
 $('fCode').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const say = t => $('camMsg').textContent = t; say('Reading photo');
   try { const m = await fileImg(f), d = await detector(); for (const max of [1600, 900, 2600]) { const code = (await d(shrink(m, m.naturalWidth, m.naturalHeight, max)) || '').trim(); if (code) { if ($('cam').open) gotCode(code); return } } say('No barcode found. Take a closer, sharper photo.') } catch { say('Cannot read this photo. Try again.') } };
@@ -610,7 +635,7 @@ const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v
 /* เลขล้วนยาวๆ ให้ Excel เก็บเป็นข้อความ ไม่กลายเป็น 3.5E+14 หรือตัดเลข 0 ข้างหน้า */
 const codeCell = v => /^\d+(E\d+)?$/i.test(v) ? `"=""${v}"""` : cell(v);
 $('xCsv').onclick = () => { $('menu').open = false; saveFile(`it-assets-${stamp()}.csv`, '\ufeff' + [FIELDS.map(f => cell(f[1])), ...sorted().map(i => FIELDS.map(([k]) => (CODES.includes(k) ? codeCell : cell)(i[k])))].map(r => r.join(',')).join('\r\n'), 'text/csv') };
-$('xJson').onclick = async () => { $('menu').open = false; if (cloud) { toast('Preparing photos'); await loadPhotos(items) } saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
+$('xJson').onclick = async () => { $('menu').open = false; if (cloud) { toast('Preparing photos'); await loadPhotos(items, true) } saveFile(`it-assets-backup-${stamp()}.json`, JSON.stringify({types, depts, items}), 'application/json') };
 $('imp').onclick = () => { $('menu').open = false; $('fImp').click() };
 const parseCsv = s => { const rows = [[]]; let c = '', q = false; const sep = s.split('\n')[0].includes(';') && !s.split('\n')[0].includes(',') ? ';' : ',';
   for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === sep) { rows.at(-1).push(c); c = '' } else if (h === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]) } else c += h }
@@ -628,7 +653,7 @@ async function importRows(rows) {
       if (old) for (const [k] of FIELDS) if (x[k] === undefined) v[k] = old[k] || ''; /* ไฟล์ไม่มีคอลัมน์นี้ ให้คงค่าเดิม */
       if (v.imei) { const c = cleanImei(v.imei); if (imeiOk(c) && !items.some(i => i !== old && i.imei === c)) v.imei = c; else { v.imei = old?.imei || ''; noImei++ } }
       v.type = allTypes().find(t => norm(t) === norm(v.type)) || v.type.slice(0, 30) || types[0].name; enStatus(v); if (!STATUS[v.status]) v.status = 'In use';
-      const it = {id: old?.id || uid(), ...v, photo: /^data:image\/(jpeg|png|webp);base64,/.test(x.photo) ? x.photo : old?.photo || '', ...(cloud ? {rev: old?.rev || 0, photoId: x.photo ? '' : old?.photoId || ''} : {}), t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
+      const it = {id: old?.id || uid(), ...v, photos: photosOf(x).length ? photosOf(x).slice(0, multi ? MAX_SHOTS : 1) : old?.photos || [], ...(cloud ? {rev: old?.rev || 0} : {}), t: Number(x.t) || Date.now()}; if (x.demo === true) it.demo = true;
       items = items.filter(i => i !== old); items.push(it); put.push(it); n++; adoptTypes(); adoptDepts() }
     draw(); await persist(() => store.put(put), `Imported ${dev(n)}.` + (skip ? ` Skipped ${skip} rows with no model/SN or with duplicate numbers.` : '') + (noImei ? ` Left out ${noImei} invalid or duplicate IMEIs.` : ''));
 }
@@ -641,7 +666,7 @@ $('up').onclick = async () => { $('menu').open = false; if (!allowed()) return; 
 $('clr').onclick = async () => { if (!allowed()) return; $('menu').open = false; const gone = items.filter(i => i.demo); items = items.filter(i => !i.demo); draw(); await persist(() => store.del(gone.map(i => i.id))); toast('Sample data cleared', 'Undo', () => { items.push(...gone); draw(); persist(() => store.put(gone)) }) };
 
 /* ---------- เริ่มทำงาน ---------- */
-const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', tel: a[9] || '', monModel: a[10] || '', monSn: a[11] || '', monAsset: a[12] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photo: '', demo: true, t: Date.now() - n * 864e5}));
+const demo = SAMPLE.map((a, n) => ({id: 'demo' + (n < 8 ? n : n + 1), type: a[0], model: a[1], sn: a[2], asset: a[3], imei: a[8] || '', tel: a[9] || '', monModel: a[10] || '', monSn: a[11] || '', monAsset: a[12] || '', zone: a[4], dept: a[5], owner: a[6], status: a[7], note: '', photos: [], demo: true, t: Date.now() - n * 864e5}));
 try { if (cloud ? adminTok : sessionStorage.getItem('it-admin') === ADMIN.hash) setAdmin(true) } catch {}
 if (!cloud) items = demo; draw();
 (async () => {
@@ -649,7 +674,7 @@ if (!cloud) items = demo; draw();
     await sync(); showUp(); const d = draft.load(); if (d && admin) openEdit(items.find(i => i.id === d.id) || null, d);
     setInterval(() => { if (!document.hidden) sync() }, 180000); let seen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 15000) { seen = Date.now(); sync() } }); return }
   const ok = await store.open();
-  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved.map(enStatus); const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
+  if (ok) { try { const saved = await store.all(); if (saved.length || pref.get('seeded')) { items = saved.map(i => oldPhoto(enStatus(i))); const old = items.find(i => i.id === 'demo8' && i.demo && i.type === 'Network'); if (old) { items = items.filter(i => i !== old); await store.del(['demo8']) }
       const map = {'บัญชี':'CS','คลังสินค้า':'GR','ฝ่ายขาย':'BSB SALE','ไอที':'OS','บุคคล':'HR'}, fix = items.filter(i => i.demo && (Object.hasOwn(map, i.dept) || /[ก-๙]/.test(i.owner + i.zone))); fix.forEach(i => { const d = demo.find(x => x.id === i.id); if (d) Object.assign(i, {owner: d.owner, zone: d.zone}); i.dept = map[i.dept] || i.dept }); if (fix.length) await store.put(fix); /* ข้อมูลตัวอย่างรุ่นเก่า */
       adoptTypes(); adoptDepts() } else { await store.put(demo); pref.set('seeded', '1') } navigator.storage?.persist?.().catch(() => {}) } catch {} draw() }
   else toast('This browser does not allow storage. Data will be lost when you close the page.');
